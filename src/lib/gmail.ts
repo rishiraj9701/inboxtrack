@@ -129,6 +129,11 @@ async function withGmailRetry<T>(fn: () => Promise<T>): Promise<T> {
   throw new Error('Gmail retry exhausted');
 }
 
+export interface FetchCandidatesResult {
+  candidates: RawGmailCandidate[];
+  nextPageToken: string | null;
+}
+
 export async function fetchCandidateEmails(params: {
   userId: string;
   userEmail: string;
@@ -138,8 +143,11 @@ export async function fetchCandidateEmails(params: {
   autoScanSentFolder: boolean;
   resumeKeywords: string[];
   ignoredDomains: string[];
+  initialBackfillDone: boolean;
+  backfillPageToken: string | null;
+  lastSyncedAt: Date | null;
   maxCandidates?: number;
-}): Promise<RawGmailCandidate[]> {
+}): Promise<FetchCandidatesResult> {
   const oauth2Client = createOAuth2Client();
   oauth2Client.setCredentials({
     access_token: params.accessToken,
@@ -162,43 +170,52 @@ export async function fetchCandidateEmails(params: {
   });
 
   const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
-  const maxResults = params.maxCandidates ?? 15;
+  const maxResults = params.maxCandidates ?? 25;
 
-  const inboundQuery = `newer_than:${params.lookbackDays}d (application OR interview OR assessment OR "thank you for applying" OR offer OR "unfortunately" OR linkedin OR internshala OR foundit OR wellfound OR unstop)`;
+  const inboundTerms =
+    '(application OR interview OR assessment OR "thank you for applying" OR offer OR "unfortunately" OR linkedin OR internshala OR foundit OR wellfound OR unstop)';
   const sentKeywords =
     params.resumeKeywords.length > 0
       ? params.resumeKeywords.map((k) => `"${k}"`).join(' OR ')
       : 'resume OR cv OR portfolio';
-  const sentQuery = `in:sent newer_than:${params.lookbackDays}d (has:attachment OR ${sentKeywords})`;
+  const sentTerms = `(in:sent (has:attachment OR ${sentKeywords}))`;
+  const baseQuery = params.autoScanSentFolder
+    ? `(${inboundTerms} OR ${sentTerms})`
+    : inboundTerms;
 
-  const messageIds = new Set<string>();
+  let query = baseQuery;
+  let pageToken: string | undefined = params.backfillPageToken ?? undefined;
 
-  const collectPaginatedIds = async (q: string) => {
-    let pageToken: string | undefined;
-    while (messageIds.size < maxResults) {
-      const res = await withGmailRetry(() =>
-        gmail.users.messages.list({
-          userId: 'me',
-          q,
-          maxResults: Math.min(50, maxResults - messageIds.size),
-          pageToken,
-        })
-      );
-      for (const m of res.data.messages ?? []) {
-        if (m.id) messageIds.add(m.id);
-      }
-      pageToken = res.data.nextPageToken ?? undefined;
-      if (!pageToken) break;
-    }
-  };
-
-  await collectPaginatedIds(inboundQuery);
-  if (params.autoScanSentFolder && messageIds.size < maxResults) {
-    await collectPaginatedIds(sentQuery);
+  if (params.initialBackfillDone) {
+    // Phase 2: Incremental sync with 1-day safety overlap buffer
+    const baseDate = params.lastSyncedAt
+      ? new Date(params.lastSyncedAt.getTime() - 24 * 60 * 60 * 1000)
+      : new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    const yyyy = baseDate.getUTCFullYear();
+    const mm = String(baseDate.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(baseDate.getUTCDate()).padStart(2, '0');
+    query = `${baseQuery} after:${yyyy}/${mm}/${dd}`;
+    pageToken = undefined;
   }
 
+  const res = await withGmailRetry(() =>
+    gmail.users.messages.list({
+      userId: 'me',
+      q: query,
+      maxResults,
+      pageToken,
+    })
+  );
+
+  const nextPageToken = !params.initialBackfillDone
+    ? (res.data.nextPageToken ?? null)
+    : null;
+
+  const allIds = (res.data.messages ?? [])
+    .map((m) => m.id)
+    .filter((id): id is string => Boolean(id));
+
   // Filter out already-ingested gmailMessageIds before fetching full payloads
-  const allIds = Array.from(messageIds);
   const existingEvents =
     allIds.length > 0
       ? await prisma.emailEvent.findMany({
@@ -207,9 +224,7 @@ export async function fetchCandidateEmails(params: {
         })
       : [];
   const existingSet = new Set(existingEvents.map((e) => e.gmailMessageId));
-  const unprocessedIds = allIds
-    .filter((id) => !existingSet.has(id))
-    .slice(0, maxResults);
+  const unprocessedIds = allIds.filter((id) => !existingSet.has(id));
 
   const candidates: RawGmailCandidate[] = [];
   const ignored = params.ignoredDomains.map((d) => d.toLowerCase());
@@ -280,5 +295,5 @@ export async function fetchCandidateEmails(params: {
     }
   }
 
-  return candidates;
+  return { candidates, nextPageToken };
 }

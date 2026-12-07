@@ -69,3 +69,27 @@ export async function PATCH(request: NextRequest) {
     );
   }
 }
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = (await request.json()) as { action?: string };
+    if (body.action === 'resetBackfill') {
+      const user = await getOrCreateActiveUser();
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          initialBackfillDone: false,
+          backfillPageToken: null,
+        },
+      });
+      return NextResponse.json({ ok: true });
+    }
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
+  } catch (error) {
+    console.error('POST /api/settings error:', error);
+    return NextResponse.json(
+      { error: 'Failed to reset backfill state' },
+      { status: 500 }
+    );
+  }
+}

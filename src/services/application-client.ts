@@ -87,6 +87,15 @@ export const applicationClient = {
     return { ...data, settings };
   },
 
+  async resetBackfill(): Promise<void> {
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'resetBackfill' }),
+    });
+    await handleJson<{ ok: boolean }>(res);
+  },
+
   async resetDemoData(): Promise<{
     applications: JobApplication[];
     settings: ParserSettings;

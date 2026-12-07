@@ -5,6 +5,22 @@ import { parseEmailWithGemini } from '@/lib/gemini-parser';
 
 let isSyncInProgress = false;
 
+const STATUS_RANK: Record<string, number> = {
+  GHOSTED: 0,
+  APPLIED: 1,
+  ASSESSMENT: 2,
+  INTERVIEW: 3,
+  OFFER: 4,
+  REJECTED: 4,
+};
+
+function shouldAdvanceStatus(current: string, incoming: string): boolean {
+  if (current === incoming) return false;
+  const currentRank = STATUS_RANK[current] ?? 1;
+  const incomingRank = STATUS_RANK[incoming] ?? 1;
+  return incomingRank > currentRank;
+}
+
 export async function POST() {
   if (isSyncInProgress) {
     return NextResponse.json({
@@ -35,7 +51,7 @@ export async function POST() {
       ? (JSON.parse(config.ignoredDomains) as string[])
       : [];
 
-    const candidates = await fetchCandidateEmails({
+    const { candidates, nextPageToken } = await fetchCandidateEmails({
       userId: user.id,
       userEmail: user.email,
       accessToken: user.accessToken,
@@ -44,7 +60,10 @@ export async function POST() {
       autoScanSentFolder: config?.autoScanSentFolder ?? true,
       resumeKeywords,
       ignoredDomains,
-      maxCandidates: 15,
+      initialBackfillDone: user.initialBackfillDone,
+      backfillPageToken: user.backfillPageToken,
+      lastSyncedAt: user.lastSyncedAt,
+      maxCandidates: 25,
     });
 
     let newApplications = 0;
@@ -68,12 +87,22 @@ export async function POST() {
       }
       if (!parsed || !parsed.isJobRelated) continue;
 
-      const existingApp = await prisma.application.findUnique({
+      let existingApp = await prisma.application.findUnique({
         where: { gmailThreadId: candidate.gmailThreadId },
       });
 
+      if (!existingApp && parsed.company && parsed.role) {
+        existingApp = await prisma.application.findFirst({
+          where: {
+            userId: user.id,
+            company: { equals: parsed.company.trim(), mode: 'insensitive' },
+            role: { equals: parsed.role.trim(), mode: 'insensitive' },
+          },
+        });
+      }
+
       if (existingApp) {
-        if (existingApp.status !== parsed.status) {
+        if (shouldAdvanceStatus(existingApp.status, parsed.status)) {
           await prisma.application.update({
             where: { id: existingApp.id },
             data: {
@@ -136,9 +165,17 @@ export async function POST() {
     }
 
     const syncedAt = new Date();
+    const hasMore = !user.initialBackfillDone && Boolean(nextPageToken);
+
     await prisma.user.update({
       where: { id: user.id },
-      data: { lastSyncedAt: syncedAt },
+      data: {
+        lastSyncedAt: hasMore ? user.lastSyncedAt : syncedAt,
+        initialBackfillDone: !user.initialBackfillDone
+          ? !nextPageToken
+          : true,
+        backfillPageToken: hasMore ? nextPageToken : null,
+      },
     });
 
     const applications = await prisma.application.findMany({
@@ -153,6 +190,7 @@ export async function POST() {
         newApplications,
         updatedStatuses,
         syncedAt: syncedAt.toISOString(),
+        hasMore,
       },
       applications,
     });

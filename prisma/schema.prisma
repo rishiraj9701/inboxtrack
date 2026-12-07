@@ -9,16 +9,18 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  accessToken  String?
-  refreshToken String?
-  tokenExpiry  DateTime?
-  lastSyncedAt DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  applications Application[]
-  parserConfig ParserConfig?
+  id                  String        @id @default(cuid())
+  email               String        @unique
+  accessToken         String?
+  refreshToken        String?
+  tokenExpiry         DateTime?
+  lastSyncedAt        DateTime?
+  initialBackfillDone Boolean       @default(false)
+  backfillPageToken   String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  applications        Application[]
+  parserConfig        ParserConfig?
 }
 
 model Application {

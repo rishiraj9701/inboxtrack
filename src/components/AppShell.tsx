@@ -29,23 +29,56 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncProgressMessage, setSyncProgressMessage] = useState<string | null>(null);
 
   const handleSyncInbox = async () => {
     setIsSyncing(true);
     setSyncResult(null);
     setSyncError(null);
+    setSyncProgressMessage(null);
+
+    let totalScanned = 0;
+    let totalAdded = 0;
+    let totalUpdated = 0;
+    let lastSyncedAt = new Date().toISOString();
+
     try {
-      const { result, settings: nextSettings } =
-        await applicationClient.syncInbox();
-      setSettings(nextSettings);
-      setSyncResult(result);
-      window.dispatchEvent(new CustomEvent('inboxtrack:updated'));
+      let hasMore = true;
+      while (hasMore) {
+        const { result, applications, settings: nextSettings } =
+          await applicationClient.syncInbox();
+
+        if (!result) break;
+
+        totalScanned += result.scannedMessages ?? 0;
+        totalAdded += result.newApplications ?? 0;
+        totalUpdated += result.updatedStatuses ?? 0;
+        lastSyncedAt = result.syncedAt || lastSyncedAt;
+        setSettings(nextSettings);
+        window.dispatchEvent(new CustomEvent('inboxtrack:updated'));
+
+        hasMore = Boolean(result.hasMore);
+        if (hasMore) {
+          setSyncProgressMessage(
+            `Syncing full Gmail history... ${applications?.length ?? totalAdded} applications saved so far`
+          );
+        }
+      }
+
+      setSyncResult({
+        scannedMessages: totalScanned,
+        newApplications: totalAdded,
+        updatedStatuses: totalUpdated,
+        syncedAt: lastSyncedAt,
+        hasMore: false,
+      });
     } catch (err) {
       setSyncError(
         err instanceof Error ? err.message : 'Failed to sync Gmail inbox'
       );
     } finally {
       setIsSyncing(false);
+      setSyncProgressMessage(null);
     }
   };
 
@@ -73,6 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         <SyncToastBanner
           isSyncing={isSyncing}
+          syncProgressMessage={syncProgressMessage}
           syncResult={syncResult}
           onDismiss={() => setSyncResult(null)}
         />

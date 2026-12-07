@@ -6,12 +6,14 @@ import { SyncResult } from '@/types/application';
 
 interface SyncToastBannerProps {
   isSyncing: boolean;
+  syncProgressMessage?: string | null;
   syncResult: SyncResult | null;
   onDismiss: () => void;
 }
 
 export function SyncToastBanner({
   isSyncing,
+  syncProgressMessage,
   syncResult,
   onDismiss,
 }: SyncToastBannerProps) {
@@ -24,7 +26,8 @@ export function SyncToastBanner({
           <>
             <Loader2 className="h-4 w-4 animate-spin text-[#0A0A0A]" />
             <span className="font-medium text-[#0A0A0A]">
-              Scanning Gmail Inbox &amp; Sent folder for job threads and resume attachments…
+              {syncProgressMessage ||
+                'Scanning Gmail Inbox & Sent folder for job threads and resume attachments…'}
             </span>
           </>
         ) : syncResult ? (

@@ -66,6 +66,7 @@ export interface SyncResult {
   newApplications: number;
   updatedStatuses: number;
   syncedAt: string;
+  hasMore?: boolean;
 }
 
 export type SortField = 'appliedAt' | 'lastUpdatedAt' | 'company' | 'status';

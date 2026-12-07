@@ -54,14 +54,10 @@ export default function SettingsPage() {
   };
 
   const handleResetDemo = async () => {
-    const { settings: resetSettings } =
-      await applicationClient.resetDemoData();
-    setSettings(resetSettings);
-    setKeywordsText(resetSettings.resumeKeywords.join(', '));
-    setDomainsText(resetSettings.ignoredDomains.join(', '));
+    await applicationClient.resetBackfill();
     setResetBanner(true);
     window.dispatchEvent(new CustomEvent('inboxtrack:updated'));
-    setTimeout(() => setResetBanner(false), 2500);
+    setTimeout(() => setResetBanner(false), 3000);
   };
 
   return (
@@ -240,28 +236,28 @@ export default function SettingsPage() {
         </div>
       </form>
 
-      {/* Demo Data Reset */}
+      {/* Reset & Re-scan Full History */}
       <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-5">
         <div>
           <h2 className="text-xs font-semibold text-[#0A0A0A]">
-            Reset Demo Data
+            Reset &amp; Re-scan Full History
           </h2>
           <p className="mt-0.5 text-[11px] text-[#6B7280]">
-            Restore the 14 seed applications and default parser settings.
+            Trigger a full historical Gmail pass on your next Sync Inbox click while keeping all existing applications safe.
           </p>
           {resetBanner && (
             <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
-              Demo data restored.
+              Backfill reset. Click Sync Inbox to re-scan your full Gmail history.
             </p>
           )}
         </div>
         <button
           type="button"
           onClick={handleResetDemo}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 text-xs font-medium text-[#0A0A0A] transition-colors hover:border-gray-300 hover:bg-[#F4F4F5]"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 text-xs font-medium text-[#0A0A0A] transition-colors hover:border-gray-300 hover:bg-[#F4F4F5]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset Data</span>
+          <span>Reset &amp; Re-scan</span>
         </button>
       </div>
     </div>
