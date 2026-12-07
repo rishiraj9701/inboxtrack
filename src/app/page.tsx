@@ -38,14 +38,20 @@ export default function DashboardPage() {
   const isAutoSyncingRef = useRef(false);
 
   const loadData = async () => {
-    const [apps, prefs] = await Promise.all([
-      applicationClient.list(),
-      applicationClient.getSettings(),
-    ]);
-    setApplications(apps);
-    setSettings(prefs);
-    setIsLoading(false);
-    return prefs;
+    try {
+      const [apps, prefs] = await Promise.all([
+        applicationClient.list(),
+        applicationClient.getSettings(),
+      ]);
+      setApplications(Array.isArray(apps) ? apps : []);
+      setSettings(prefs);
+      return prefs;
+    } catch (err) {
+      console.error('Failed to load dashboard data:', err);
+      return undefined;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const maybeAutoSync = async (prefs?: ParserSettings) => {

@@ -10,6 +10,8 @@ import { DEFAULT_PARSER_SETTINGS } from '@/lib/mock-data';
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<ParserSettings>({
     ...DEFAULT_PARSER_SETTINGS,
+    gmailConnected: false,
+    connectedEmail: '',
     lastSyncedAt: null,
   });
   const [isSyncing, setIsSyncing] = useState(false);
