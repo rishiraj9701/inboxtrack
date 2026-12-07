@@ -6,12 +6,14 @@ export const GMAIL_SCOPES = [
   'https://www.googleapis.com/auth/userinfo.email',
 ];
 
-export function createOAuth2Client() {
+export function createOAuth2Client(origin?: string) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const redirectUri =
     process.env.GOOGLE_REDIRECT_URI ||
-    'http://localhost:3000/api/auth/google/callback';
+    (origin
+      ? `${origin}/api/auth/google/callback`
+      : 'http://localhost:3000/api/auth/google/callback');
 
   if (!clientId || !clientSecret) {
     throw new Error(
@@ -22,8 +24,8 @@ export function createOAuth2Client() {
   return new google.auth.OAuth2(clientId, clientSecret, redirectUri);
 }
 
-export function getGoogleAuthUrl(): string {
-  const oauth2Client = createOAuth2Client();
+export function getGoogleAuthUrl(origin?: string): string {
+  const oauth2Client = createOAuth2Client(origin);
   return oauth2Client.generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent',

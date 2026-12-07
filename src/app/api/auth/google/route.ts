@@ -1,10 +1,10 @@
-import { connection, NextResponse } from 'next/server';
+import { connection, NextRequest, NextResponse } from 'next/server';
 import { getGoogleAuthUrl } from '@/lib/gmail';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   await connection();
   try {
-    const url = getGoogleAuthUrl();
+    const url = getGoogleAuthUrl(request.nextUrl.origin);
     return NextResponse.redirect(url);
   } catch (error) {
     const message =

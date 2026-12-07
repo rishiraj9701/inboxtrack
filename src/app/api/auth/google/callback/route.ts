@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const oauth2Client = createOAuth2Client();
+    const oauth2Client = createOAuth2Client(request.nextUrl.origin);
     const { tokens } = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(tokens);
 
