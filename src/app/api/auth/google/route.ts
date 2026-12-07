@@ -1,9 +1,8 @@
-import { NextResponse } from 'next/server';
+import { connection, NextResponse } from 'next/server';
 import { getGoogleAuthUrl } from '@/lib/gmail';
 
-export const dynamic = 'force-dynamic';
-
 export async function GET() {
+  await connection();
   try {
     const url = getGoogleAuthUrl();
     return NextResponse.redirect(url);
