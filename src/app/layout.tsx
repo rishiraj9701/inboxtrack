@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import { AppShell } from '@/components/AppShell';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+});
+
+export const metadata: Metadata = {
+  title: 'InboxTrack — Job Application Inbox Tracker',
+  description:
+    'Personal-first job application tracker unifying Gmail inbox & sent folder outreach across LinkedIn, Internshala, Foundit, Wellfound, Unstop, and direct cold emails.',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-[#FAFAFA] font-sans text-[#0A0A0A] antialiased">
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,167 @@
+import { NextResponse } from 'next/server';
+import { getOrCreateActiveUser, prisma } from '@/lib/prisma';
+import { fetchCandidateEmails } from '@/lib/gmail';
+import { parseEmailWithGemini } from '@/lib/gemini-parser';
+
+let isSyncInProgress = false;
+
+export async function POST() {
+  if (isSyncInProgress) {
+    return NextResponse.json({
+      skipped: true,
+      message: 'Sync already in progress',
+    });
+  }
+
+  isSyncInProgress = true;
+  try {
+    const user = await getOrCreateActiveUser();
+    const config = user.parserConfig;
+
+    if (!user.accessToken) {
+      return NextResponse.json(
+        {
+          error:
+            'Gmail is not connected. Click "Connect Gmail" in the header to authorize read-only access.',
+        },
+        { status: 401 }
+      );
+    }
+
+    const resumeKeywords = config
+      ? (JSON.parse(config.resumeKeywords) as string[])
+      : ['resume', 'cv', 'portfolio', 'application for'];
+    const ignoredDomains = config
+      ? (JSON.parse(config.ignoredDomains) as string[])
+      : [];
+
+    const candidates = await fetchCandidateEmails({
+      userId: user.id,
+      userEmail: user.email,
+      accessToken: user.accessToken,
+      refreshToken: user.refreshToken,
+      lookbackDays: config?.lookbackDays ?? 60,
+      autoScanSentFolder: config?.autoScanSentFolder ?? true,
+      resumeKeywords,
+      ignoredDomains,
+      maxCandidates: 15,
+    });
+
+    let newApplications = 0;
+    let updatedStatuses = 0;
+
+    for (const candidate of candidates) {
+      const existingEvent = await prisma.emailEvent.findUnique({
+        where: { gmailMessageId: candidate.gmailMessageId },
+      });
+      if (existingEvent) continue;
+
+      let parsed;
+      try {
+        parsed = await parseEmailWithGemini(candidate);
+      } catch (parseError) {
+        console.error(
+          `Failed to parse email ${candidate.gmailMessageId}:`,
+          parseError
+        );
+        continue;
+      }
+      if (!parsed || !parsed.isJobRelated) continue;
+
+      const existingApp = await prisma.application.findUnique({
+        where: { gmailThreadId: candidate.gmailThreadId },
+      });
+
+      if (existingApp) {
+        if (existingApp.status !== parsed.status) {
+          await prisma.application.update({
+            where: { id: existingApp.id },
+            data: {
+              status: parsed.status,
+              lastUpdatedAt: new Date(candidate.receivedAt),
+            },
+          });
+          updatedStatuses += 1;
+        }
+
+        await prisma.emailEvent.create({
+          data: {
+            applicationId: existingApp.id,
+            gmailMessageId: candidate.gmailMessageId,
+            direction: candidate.direction,
+            subject: candidate.subject,
+            sender: candidate.sender,
+            recipient: candidate.recipient,
+            snippet: candidate.snippet,
+            receivedAt: new Date(candidate.receivedAt),
+            hasAttachment: candidate.hasAttachment,
+            attachmentName: candidate.attachmentName ?? null,
+          },
+        });
+      } else {
+        await prisma.application.create({
+          data: {
+            userId: user.id,
+            company: parsed.company || 'Unknown Company',
+            role: parsed.role || 'Software Role',
+            platform: parsed.platform,
+            status: parsed.status,
+            appliedAt: new Date(candidate.receivedAt),
+            lastUpdatedAt: new Date(candidate.receivedAt),
+            location: parsed.location || null,
+            compensation: parsed.compensation || null,
+            contactName: parsed.contactName || null,
+            contactEmail: parsed.contactEmail || null,
+            gmailThreadId: candidate.gmailThreadId,
+            gmailSubject: candidate.subject,
+            notes: parsed.summary || '',
+            isManual: false,
+            timeline: {
+              create: {
+                gmailMessageId: candidate.gmailMessageId,
+                direction: candidate.direction,
+                subject: candidate.subject,
+                sender: candidate.sender,
+                recipient: candidate.recipient,
+                snippet: candidate.snippet,
+                receivedAt: new Date(candidate.receivedAt),
+                hasAttachment: candidate.hasAttachment,
+                attachmentName: candidate.attachmentName ?? null,
+              },
+            },
+          },
+        });
+        newApplications += 1;
+      }
+    }
+
+    const syncedAt = new Date();
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastSyncedAt: syncedAt },
+    });
+
+    const applications = await prisma.application.findMany({
+      where: { userId: user.id },
+      include: { timeline: { orderBy: { receivedAt: 'asc' } } },
+      orderBy: { lastUpdatedAt: 'desc' },
+    });
+
+    return NextResponse.json({
+      result: {
+        scannedMessages: candidates.length,
+        newApplications,
+        updatedStatuses,
+        syncedAt: syncedAt.toISOString(),
+      },
+      applications,
+    });
+  } catch (error) {
+    console.error('POST /api/sync error:', error);
+    const message =
+      error instanceof Error ? error.message : 'Failed to sync Gmail inbox';
+    return NextResponse.json({ error: message }, { status: 500 });
+  } finally {
+    isSyncInProgress = false;
+  }
+}

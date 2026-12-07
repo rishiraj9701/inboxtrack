@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  accessToken  String?
+  refreshToken String?
+  tokenExpiry  DateTime?
+  lastSyncedAt DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  applications Application[]
+  parserConfig ParserConfig?
+}
+
+model Application {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company       String
+  role          String
+  platform      String       @default("MANUAL")
+  status        String       @default("APPLIED")
+  appliedAt     DateTime     @default(now())
+  lastUpdatedAt DateTime     @updatedAt
+  location      String?
+  compensation  String?
+  contactEmail  String?
+  contactName   String?
+  gmailThreadId String?      @unique
+  gmailSubject  String?
+  notes         String       @default("")
+  isManual      Boolean      @default(false)
+  timeline      EmailEvent[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([platform])
+}
+
+model EmailEvent {
+  id             String      @id @default(cuid())
+  applicationId  String
+  application    Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  gmailMessageId String      @unique
+  direction      String
+  subject        String
+  sender         String
+  recipient      String
+  snippet        String
+  receivedAt     DateTime
+  hasAttachment  Boolean     @default(false)
+  attachmentName String?
+
+  @@index([applicationId])
+}
+
+model ParserConfig {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lookbackDays          Int      @default(60)
+  autoScanSentFolder    Boolean  @default(true)
+  resumeKeywords        String   @default("[\"resume\",\"cv\",\"portfolio\",\"application for\",\"interested in\"]")
+  ignoredDomains        String   @default("[\"newsletter.linkedin.com\",\"noreply@glassdoor.com\",\"marketing@unstop.com\"]")
+  followUpThresholdDays Int      @default(10)
+  updatedAt             DateTime @updatedAt
+}

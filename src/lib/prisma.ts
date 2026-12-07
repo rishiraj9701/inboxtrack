@@ -1,0 +1,47 @@
+import { PrismaClient } from '@prisma/client';
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+  });
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
+
+const LOCAL_FALLBACK_EMAIL = 'local@inboxtrack.app';
+
+export async function getOrCreateActiveUser() {
+  const existing = await prisma.user.findFirst({
+    orderBy: { updatedAt: 'desc' },
+    include: { parserConfig: true },
+  });
+
+  if (existing) {
+    if (!existing.parserConfig) {
+      await prisma.parserConfig.create({
+        data: { userId: existing.id },
+      });
+      return prisma.user.findUniqueOrThrow({
+        where: { id: existing.id },
+        include: { parserConfig: true },
+      });
+    }
+    return existing;
+  }
+
+  return prisma.user.create({
+    data: {
+      email: LOCAL_FALLBACK_EMAIL,
+      parserConfig: {
+        create: {},
+      },
+    },
+    include: { parserConfig: true },
+  });
+}
