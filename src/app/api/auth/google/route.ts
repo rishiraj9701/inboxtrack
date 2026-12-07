@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getGoogleAuthUrl } from '@/lib/gmail';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const url = getGoogleAuthUrl();

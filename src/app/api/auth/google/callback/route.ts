@@ -63,8 +63,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/?connected=1', request.url));
   } catch (error) {
     console.error('Google OAuth callback error:', error);
+    const reason = error instanceof Error ? error.message : 'unknown';
     return NextResponse.redirect(
-      new URL('/?auth_error=oauth_failed', request.url)
+      new URL(
+        `/?auth_error=oauth_failed&reason=${encodeURIComponent(reason)}`,
+        request.url
+      )
     );
   }
 }
