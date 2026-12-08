@@ -37,23 +37,6 @@ export default function DashboardPage() {
 
   const isAutoSyncingRef = useRef(false);
 
-  const loadData = async () => {
-    try {
-      const [apps, prefs] = await Promise.all([
-        applicationClient.list(),
-        applicationClient.getSettings(),
-      ]);
-      setApplications(Array.isArray(apps) ? apps : []);
-      setSettings(prefs);
-      return prefs;
-    } catch (err) {
-      console.error('Failed to load dashboard data:', err);
-      return undefined;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const maybeAutoSync = async (prefs?: ParserSettings) => {
     if (typeof window === 'undefined') return;
     if (window.localStorage.getItem('inboxtrack_auto_sync_enabled') === 'false') {
@@ -90,12 +73,32 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    loadData().then((prefs) => {
-      maybeAutoSync(prefs);
+    let active = true;
+
+    const fetchDashboardData = async () => {
+      try {
+        const [apps, prefs] = await Promise.all([
+          applicationClient.list(),
+          applicationClient.getSettings(),
+        ]);
+        if (!active) return undefined;
+        setApplications(Array.isArray(apps) ? apps : []);
+        setSettings(prefs);
+        return prefs;
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+        return undefined;
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    fetchDashboardData().then((prefs) => {
+      if (active) maybeAutoSync(prefs);
     });
 
     const handleUpdated = () => {
-      loadData();
+      fetchDashboardData();
     };
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
@@ -110,6 +113,7 @@ export default function DashboardPage() {
     }, 30 * 60 * 1000);
 
     return () => {
+      active = false;
       window.removeEventListener('inboxtrack:updated', handleUpdated);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.clearInterval(intervalId);
@@ -215,14 +219,28 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#111111]">
-          Applications
-        </h1>
-        <p className="mt-0.5 text-xs text-[#52525B]">
-          Unified pipeline from your Gmail inbox, sent cold emails, and job portals.
-        </p>
+      {/* Editorial Header Banner */}
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-200/90 bg-white px-5 py-4 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] sm:flex-row sm:items-center">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span>Pipeline Overview · Live</span>
+          </div>
+          <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#111111]">
+            Applications
+          </h1>
+          <p className="mt-0.5 text-xs text-[#52525B]">
+            Unified pipeline from your Gmail inbox, sent cold emails, and job portals.
+          </p>
+        </div>
+        <div className="hidden text-right sm:block">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+            Showing
+          </div>
+          <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#111111]">
+            {filteredApplications.length} of {applications.length} roles
+          </div>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -256,6 +274,7 @@ export default function DashboardPage() {
       ) : viewMode === 'table' ? (
         <ApplicationsTable
           applications={filteredApplications}
+          connectedEmail={settings.connectedEmail}
           followUpThresholdDays={settings.followUpThresholdDays}
           sortField={filters.sortField}
           sortDirection={filters.sortDirection}
@@ -274,7 +293,9 @@ export default function DashboardPage() {
 
       {/* Slide-Over Detail Drawer */}
       <ApplicationDrawer
+        key={selectedApplication?.id ?? 'closed'}
         application={selectedApplication}
+        connectedEmail={settings.connectedEmail}
         onClose={() => setSelectedId(null)}
         onUpdateStatus={handleUpdateStatus}
         onUpdateNotes={handleUpdateNotes}

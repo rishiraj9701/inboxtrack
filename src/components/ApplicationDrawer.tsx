@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   ExternalLink,
@@ -25,6 +25,7 @@ import {
 
 interface ApplicationDrawerProps {
   application: JobApplication | null;
+  connectedEmail?: string;
   onClose: () => void;
   onUpdateStatus: (id: string, status: ApplicationStatus) => void;
   onUpdateNotes: (id: string, notes: string) => Promise<void>;
@@ -33,31 +34,24 @@ interface ApplicationDrawerProps {
 
 export function ApplicationDrawer({
   application,
+  connectedEmail,
   onClose,
   onUpdateStatus,
   onUpdateNotes,
   onDelete,
 }: ApplicationDrawerProps) {
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(application?.notes || '');
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesSaved, setNotesSaved] = useState(false);
   const [showFollowUp, setShowFollowUp] = useState(false);
-  const [draftText, setDraftText] = useState('');
+  const [draftText, setDraftText] = useState(() =>
+    application ? generateFollowUpDraft(application) : ''
+  );
   const [copiedDraft, setCopiedDraft] = useState(false);
-
-  useEffect(() => {
-    if (application) {
-      setNotes(application.notes || '');
-      setNotesSaved(false);
-      setShowFollowUp(false);
-      setDraftText(generateFollowUpDraft(application));
-      setCopiedDraft(false);
-    }
-  }, [application]);
 
   if (!application) return null;
 
-  const gmailUrl = getGmailThreadUrl(application.gmailThreadId);
+  const gmailUrl = getGmailThreadUrl(application.gmailThreadId, connectedEmail);
 
   const handleSaveNotes = async () => {
     setIsSavingNotes(true);
@@ -88,28 +82,28 @@ export function ApplicationDrawer({
         aria-label="Application details"
         className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-xl"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-gray-200 px-6 py-4">
+        {/* Dark-Accented Header */}
+        <div className="flex items-start justify-between border-b border-zinc-800 bg-[#111111] px-6 py-4 text-white">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold tracking-[-0.02em] text-[#0A0A0A]">
+              <h2 className="text-base font-semibold tracking-tight text-white">
                 {application.company}
               </h2>
-              <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+              <span className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-200">
                 {application.platform === 'COLD_EMAIL' && (
                   <Send className="h-2.5 w-2.5" />
                 )}
                 {PLATFORM_LABELS[application.platform]}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-[#6B7280]">{application.role}</p>
+            <p className="mt-0.5 text-xs text-zinc-400">{application.role}</p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-[#F4F4F5] hover:text-[#0A0A0A]"
+            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

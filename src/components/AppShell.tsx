@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#0A0A0A]">
+    <div className="min-h-screen bg-[#F4F4F5] text-[#111111]">
       <Navbar
         gmailConnected={settings.gmailConnected}
         connectedEmail={settings.connectedEmail}

@@ -25,12 +25,6 @@ export function AddApplicationModal({
   const [platform, setPlatform] = useState<ApplicationPlatform>('MANUAL');
   const [status, setStatus] = useState<ApplicationStatus>('APPLIED');
   const [appliedAt, setAppliedAt] = useState('');
-
-  React.useEffect(() => {
-    if (isOpen && !appliedAt) {
-      setAppliedAt(new Date().toISOString().slice(0, 10));
-    }
-  }, [isOpen, appliedAt]);
   const [location, setLocation] = useState('');
   const [compensation, setCompensation] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -55,7 +49,10 @@ export function AddApplicationModal({
         role,
         platform,
         status,
-        appliedAt: new Date(appliedAt).toISOString(),
+        appliedAt: (appliedAt
+          ? new Date(appliedAt)
+          : new Date()
+        ).toISOString(),
         location,
         compensation,
         contactEmail,

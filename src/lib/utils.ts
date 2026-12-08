@@ -10,12 +10,21 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 };
 
 export const STATUS_BADGE_CLASSES: Record<ApplicationStatus, string> = {
-  APPLIED: 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  ASSESSMENT: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  INTERVIEW: 'bg-amber-50 text-amber-800 border-amber-200',
-  OFFER: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
-  GHOSTED: 'bg-neutral-100 text-neutral-500 border-neutral-200',
+  APPLIED: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  ASSESSMENT: 'bg-sky-50 text-sky-800 border-sky-200',
+  INTERVIEW: 'bg-amber-50 text-amber-900 border-amber-200',
+  OFFER: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+  REJECTED: 'bg-rose-50 text-rose-800 border-rose-200',
+  GHOSTED: 'bg-neutral-100 text-neutral-600 border-neutral-200',
+};
+
+export const STATUS_DOT_CLASSES: Record<ApplicationStatus, string> = {
+  APPLIED: 'bg-indigo-500',
+  ASSESSMENT: 'bg-sky-500',
+  INTERVIEW: 'bg-amber-500',
+  OFFER: 'bg-emerald-500',
+  REJECTED: 'bg-rose-500',
+  GHOSTED: 'bg-neutral-400',
 };
 
 export const PLATFORM_LABELS: Record<ApplicationPlatform, string> = {
@@ -81,9 +90,17 @@ export function needsFollowUp(
   return daysSince(app.lastUpdatedAt) >= thresholdDays;
 }
 
-export function getGmailThreadUrl(threadId?: string): string | null {
+export function getGmailThreadUrl(
+  threadId?: string,
+  userEmail?: string
+): string | null {
   if (!threadId) return null;
-  return `https://mail.google.com/mail/u/0/#inbox/${threadId}`;
+  if (userEmail) {
+    return `https://mail.google.com/mail/?authuser=${encodeURIComponent(
+      userEmail
+    )}#all/${threadId}`;
+  }
+  return `https://mail.google.com/mail/u/0/#all/${threadId}`;
 }
 
 export function generateFollowUpDraft(app: JobApplication): string {

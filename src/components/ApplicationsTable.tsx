@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowUpDown,
   ChevronLeft,
@@ -18,6 +18,7 @@ import {
 import {
   PLATFORM_LABELS,
   STATUS_BADGE_CLASSES,
+  STATUS_DOT_CLASSES,
   STATUS_LABELS,
   formatRelativeTime,
   formatShortDate,
@@ -27,6 +28,7 @@ import {
 
 interface ApplicationsTableProps {
   applications: JobApplication[];
+  connectedEmail?: string;
   followUpThresholdDays: number;
   sortField: SortField;
   sortDirection: SortDirection;
@@ -49,6 +51,7 @@ function getMonogram(company: string): string {
 
 export function ApplicationsTable({
   applications,
+  connectedEmail,
   followUpThresholdDays,
   sortField,
   sortDirection,
@@ -56,15 +59,12 @@ export function ApplicationsTable({
   onSelectApplication,
   onUpdateStatus,
 }: ApplicationsTableProps) {
-  const [page, setPage] = useState(1);
+  const resetKey = `${applications.length}:${sortField}:${sortDirection}`;
+  const [pagination, setPagination] = useState({ key: resetKey, page: 1 });
 
   const totalPages = Math.max(1, Math.ceil(applications.length / PAGE_SIZE));
-
-  useEffect(() => {
-    setPage(1);
-  }, [applications.length, sortField, sortDirection]);
-
-  const safePage = Math.min(page, totalPages);
+  const currentPage = pagination.key === resetKey ? pagination.page : 1;
+  const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * PAGE_SIZE;
   const paginatedApps = applications.slice(startIndex, startIndex + PAGE_SIZE);
 
@@ -106,11 +106,11 @@ export function ApplicationsTable({
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[#E4E4E7] bg-white">
+    <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)]">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#E4E4E7] bg-[#FAFAFA]">
+            <tr className="border-b border-zinc-200 bg-zinc-100/80">
               <th className="px-4 py-3">
                 {renderSortHeader('Company & Role', 'company')}
               </th>
@@ -131,23 +131,33 @@ export function ApplicationsTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E4E4E7]">
+          <tbody className="divide-y divide-zinc-200/80">
             {paginatedApps.map((app) => {
               const showFollowUp = needsFollowUp(app, followUpThresholdDays);
-              const gmailUrl = getGmailThreadUrl(app.gmailThreadId);
+              const gmailUrl = getGmailThreadUrl(
+                app.gmailThreadId,
+                connectedEmail
+              );
+              const isActiveStage = ['ASSESSMENT', 'INTERVIEW', 'OFFER'].includes(
+                app.status
+              );
 
               return (
                 <tr
                   key={app.id}
                   onClick={() => onSelectApplication(app)}
-                  className="cursor-pointer transition-colors hover:bg-[#F4F4F5]/75"
+                  className="group cursor-pointer border-l-2 border-l-transparent transition-colors hover:border-l-[#111111] hover:bg-zinc-50/90"
                 >
-                  {/* Company & Role with 32px Monochrome Monogram */}
+                  {/* Company & Role with Richer 32px Monochrome Monogram */}
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E4E4E7] bg-[#FAFAFA] font-mono text-[11px] font-semibold tracking-tight text-[#111111]"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-semibold tracking-tight transition-colors ${
+                          isActiveStage
+                            ? 'bg-zinc-900 text-white shadow-xs'
+                            : 'border border-zinc-300 bg-zinc-100 text-zinc-900'
+                        }`}
                       >
                         {getMonogram(app.company)}
                       </span>
@@ -189,24 +199,35 @@ export function ApplicationsTable({
                     className="px-4 py-3.5"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <select
-                      aria-label={`Status for ${app.company}`}
-                      value={app.status}
-                      onChange={(e) =>
-                        onUpdateStatus(app.id, e.target.value as ApplicationStatus)
-                      }
-                      className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium focus:outline-none ${STATUS_BADGE_CLASSES[app.status]}`}
+                    <div
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 transition-colors ${STATUS_BADGE_CLASSES[app.status]}`}
                     >
-                      {Object.entries(STATUS_LABELS).map(([key, label]) => (
-                        <option
-                          key={key}
-                          value={key}
-                          className="bg-white text-[#111111]"
-                        >
-                          {label}
-                        </option>
-                      ))}
-                    </select>
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT_CLASSES[app.status]}`}
+                      />
+                      <select
+                        aria-label={`Status for ${app.company}`}
+                        value={app.status}
+                        onChange={(e) =>
+                          onUpdateStatus(
+                            app.id,
+                            e.target.value as ApplicationStatus
+                          )
+                        }
+                        className="cursor-pointer bg-transparent text-[11px] font-medium focus:outline-none"
+                      >
+                        {Object.entries(STATUS_LABELS).map(([key, label]) => (
+                          <option
+                            key={key}
+                            value={key}
+                            className="bg-white text-[#111111]"
+                          >
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </td>
 
                   {/* Applied Date */}
@@ -219,7 +240,7 @@ export function ApplicationsTable({
                     {formatRelativeTime(app.lastUpdatedAt)}
                   </td>
 
-                  {/* Gmail Link */}
+                  {/* Gmail Link Pill */}
                   <td
                     className="px-4 py-3.5 text-right"
                     onClick={(e) => e.stopPropagation()}
@@ -229,7 +250,7 @@ export function ApplicationsTable({
                         href={gmailUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-[#52525B] transition-colors hover:bg-zinc-200/70 hover:text-[#111111]"
+                        className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:bg-zinc-900 hover:text-white"
                       >
                         <span>Gmail</span>
                         <ExternalLink className="h-3 w-3" />
@@ -259,7 +280,9 @@ export function ApplicationsTable({
             <button
               type="button"
               disabled={safePage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() =>
+                setPagination({ key: resetKey, page: Math.max(1, safePage - 1) })
+              }
               className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-2.5 text-xs font-medium text-[#111111] transition-colors hover:bg-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -271,7 +294,12 @@ export function ApplicationsTable({
             <button
               type="button"
               disabled={safePage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() =>
+                setPagination({
+                  key: resetKey,
+                  page: Math.min(totalPages, safePage + 1),
+                })
+              }
               className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-2.5 text-xs font-medium text-[#111111] transition-colors hover:bg-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Next</span>

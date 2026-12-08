@@ -18,13 +18,13 @@ export default function SettingsPage() {
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = window.localStorage.getItem('inboxtrack_auto_sync_enabled');
-      if (stored !== null) {
-        setAutoSyncEnabled(stored !== 'false');
-      }
-    }
     applicationClient.getSettings().then((loaded) => {
+      if (typeof window !== 'undefined') {
+        const stored = window.localStorage.getItem('inboxtrack_auto_sync_enabled');
+        if (stored !== null) {
+          setAutoSyncEnabled(stored !== 'false');
+        }
+      }
       setSettings(loaded);
       setKeywordsText(loaded.resumeKeywords.join(', '));
       setDomainsText(loaded.ignoredDomains.join(', '));
