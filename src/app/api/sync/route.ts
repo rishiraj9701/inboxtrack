@@ -63,7 +63,7 @@ export async function POST() {
       initialBackfillDone: user.initialBackfillDone,
       backfillPageToken: user.backfillPageToken,
       lastSyncedAt: user.lastSyncedAt,
-      maxCandidates: 25,
+      maxCandidates: user.initialBackfillDone ? 50 : 25,
     });
 
     let newApplications = 0;

@@ -190,19 +190,23 @@ export async function fetchCandidateEmails(params: {
   let pageToken: string | undefined = params.backfillPageToken ?? undefined;
 
   if (params.initialBackfillDone) {
-    // Phase 2: Incremental sync from Dec 8, 2026 onward (with 12-hour overlap buffer)
+    // Phase 2: Incremental sync from Dec 8, 2026 onward
     const floorEpoch = Math.floor(SYNC_FLOOR_MS / 1000);
     const twelveHoursMs = 12 * 60 * 60 * 1000;
+    const isSameDayAsFloor =
+      params.lastSyncedAt && params.lastSyncedAt.getTime() >= SYNC_FLOOR_MS;
     const lastSyncEpoch = params.lastSyncedAt
       ? Math.floor((params.lastSyncedAt.getTime() - twelveHoursMs) / 1000)
       : 0;
-    const afterEpoch = Math.max(floorEpoch, lastSyncEpoch);
+    const afterEpoch = isSameDayAsFloor
+      ? floorEpoch
+      : Math.max(floorEpoch, lastSyncEpoch);
 
     const incrementalScope = params.autoScanSentFolder
-      ? `((in:inbox ${inboundTerms}) OR in:sent) -in:trash -in:spam`
-      : `(in:inbox ${inboundTerms}) -in:trash -in:spam`;
+      ? `(((in:inbox ${inboundTerms}) OR in:sent) -in:trash -in:spam)`
+      : `((in:inbox ${inboundTerms}) -in:trash -in:spam)`;
 
-    query = `${incrementalScope} after:${afterEpoch} newer_than:2d`;
+    query = `${incrementalScope} after:${afterEpoch}`;
     pageToken = undefined;
   }
 

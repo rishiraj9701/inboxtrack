@@ -54,7 +54,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         totalAdded += result.newApplications ?? 0;
         totalUpdated += result.updatedStatuses ?? 0;
         lastSyncedAt = result.syncedAt || lastSyncedAt;
-        setSettings(nextSettings);
+        setSettings({
+          ...nextSettings,
+          lastSyncedAt,
+        });
         window.dispatchEvent(new CustomEvent('inboxtrack:updated'));
 
         hasMore = Boolean(result.hasMore);

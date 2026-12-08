@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { connection, NextRequest, NextResponse } from 'next/server';
 import { getOrCreateActiveUser, prisma } from '@/lib/prisma';
 import { ParserSettings } from '@/types/application';
 
@@ -19,6 +19,7 @@ function formatSettingsResponse(
 }
 
 export async function GET() {
+  await connection();
   try {
     const user = await getOrCreateActiveUser();
     return NextResponse.json(formatSettingsResponse(user));

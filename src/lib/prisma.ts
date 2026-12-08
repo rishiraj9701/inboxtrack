@@ -24,10 +24,24 @@ if (process.env.NODE_ENV !== 'production') {
 const LOCAL_FALLBACK_EMAIL = 'local@inboxtrack.app';
 
 export async function getOrCreateActiveUser() {
-  const existing = await prisma.user.findFirst({
-    orderBy: { updatedAt: 'desc' },
-    include: { parserConfig: true },
-  });
+  const allowedEmail = process.env.ALLOWED_EMAIL?.trim().toLowerCase();
+
+  const existing =
+    (allowedEmail
+      ? await prisma.user.findFirst({
+          where: { email: { equals: allowedEmail, mode: 'insensitive' } },
+          include: { parserConfig: true },
+        })
+      : null) ??
+    (await prisma.user.findFirst({
+      where: { accessToken: { not: null } },
+      orderBy: { updatedAt: 'desc' },
+      include: { parserConfig: true },
+    })) ??
+    (await prisma.user.findFirst({
+      orderBy: { updatedAt: 'desc' },
+      include: { parserConfig: true },
+    }));
 
   if (existing) {
     if (!existing.parserConfig) {
