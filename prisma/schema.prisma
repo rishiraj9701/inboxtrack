@@ -15,7 +15,7 @@ model User {
   refreshToken        String?
   tokenExpiry         DateTime?
   lastSyncedAt        DateTime?
-  initialBackfillDone Boolean       @default(false)
+  initialBackfillDone Boolean       @default(true)
   backfillPageToken   String?
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt

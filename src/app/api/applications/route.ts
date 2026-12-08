@@ -12,7 +12,7 @@ export async function GET() {
           orderBy: { receivedAt: 'asc' },
         },
       },
-      orderBy: { lastUpdatedAt: 'desc' },
+      orderBy: [{ lastUpdatedAt: 'desc' }, { appliedAt: 'desc' }],
     });
 
     return NextResponse.json(applications);

@@ -129,6 +129,9 @@ async function withGmailRetry<T>(fn: () => Promise<T>): Promise<T> {
   throw new Error('Gmail retry exhausted');
 }
 
+export const SYNC_FLOOR_ISO = '2026-12-08T00:00:00+05:30';
+export const SYNC_FLOOR_MS = new Date(SYNC_FLOOR_ISO).getTime();
+
 export interface FetchCandidatesResult {
   candidates: RawGmailCandidate[];
   nextPageToken: string | null;
@@ -187,17 +190,19 @@ export async function fetchCandidateEmails(params: {
   let pageToken: string | undefined = params.backfillPageToken ?? undefined;
 
   if (params.initialBackfillDone) {
-    // Phase 2: Incremental sync across both Inbox & Sent with a 48-hour Unix epoch overlap window
-    const fortyEightHoursMs = 48 * 60 * 60 * 1000;
-    const afterEpoch = params.lastSyncedAt
-      ? Math.floor((params.lastSyncedAt.getTime() - fortyEightHoursMs) / 1000)
-      : Math.floor((Date.now() - 3 * 24 * 60 * 60 * 1000) / 1000);
+    // Phase 2: Incremental sync from Dec 8, 2026 onward (with 12-hour overlap buffer)
+    const floorEpoch = Math.floor(SYNC_FLOOR_MS / 1000);
+    const twelveHoursMs = 12 * 60 * 60 * 1000;
+    const lastSyncEpoch = params.lastSyncedAt
+      ? Math.floor((params.lastSyncedAt.getTime() - twelveHoursMs) / 1000)
+      : 0;
+    const afterEpoch = Math.max(floorEpoch, lastSyncEpoch);
 
     const incrementalScope = params.autoScanSentFolder
       ? `((in:inbox ${inboundTerms}) OR in:sent) -in:trash -in:spam`
       : `(in:inbox ${inboundTerms}) -in:trash -in:spam`;
 
-    query = `${incrementalScope} after:${afterEpoch}`;
+    query = `${incrementalScope} after:${afterEpoch} newer_than:2d`;
     pageToken = undefined;
   }
 
@@ -288,6 +293,15 @@ export async function fetchCandidateEmails(params: {
         ? findAttachmentName(msg.data.payload)
         : undefined;
 
+      const internalMs = msg.data.internalDate
+        ? Number(msg.data.internalDate)
+        : NaN;
+      const receivedAt = !Number.isNaN(internalMs)
+        ? new Date(internalMs).toISOString()
+        : dateHeader
+          ? new Date(dateHeader).toISOString()
+          : new Date().toISOString();
+
       candidates.push({
         gmailMessageId: msg.data.id || id,
         gmailThreadId: msg.data.threadId || id,
@@ -297,9 +311,7 @@ export async function fetchCandidateEmails(params: {
         recipient,
         snippet: msg.data.snippet || '',
         bodyText,
-        receivedAt: dateHeader
-          ? new Date(dateHeader).toISOString()
-          : new Date().toISOString(),
+        receivedAt,
         hasAttachment: Boolean(attachmentName),
         attachmentName,
       });

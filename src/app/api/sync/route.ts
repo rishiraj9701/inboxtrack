@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getOrCreateActiveUser, prisma } from '@/lib/prisma';
-import { fetchCandidateEmails } from '@/lib/gmail';
+import { fetchCandidateEmails, SYNC_FLOOR_MS } from '@/lib/gmail';
 import { parseEmailWithGemini } from '@/lib/gemini-parser';
 
 let isSyncInProgress = false;
@@ -128,6 +128,12 @@ export async function POST() {
           },
         });
       } else {
+        // In normal incremental mode, never insert new applications older than Dec 8, 2026 00:00 IST
+        const candidateTimeMs = new Date(candidate.receivedAt).getTime();
+        if (user.initialBackfillDone && candidateTimeMs < SYNC_FLOOR_MS) {
+          continue;
+        }
+
         await prisma.application.create({
           data: {
             userId: user.id,
@@ -181,7 +187,7 @@ export async function POST() {
     const applications = await prisma.application.findMany({
       where: { userId: user.id },
       include: { timeline: { orderBy: { receivedAt: 'asc' } } },
-      orderBy: { lastUpdatedAt: 'desc' },
+      orderBy: [{ lastUpdatedAt: 'desc' }, { appliedAt: 'desc' }],
     });
 
     return NextResponse.json({
