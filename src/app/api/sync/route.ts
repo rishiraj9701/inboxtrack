@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getOrCreateActiveUser, prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { fetchCandidateEmails, SYNC_FLOOR_MS } from '@/lib/gmail';
 import { parseEmailWithGemini } from '@/lib/gemini-parser';
 
@@ -31,18 +32,14 @@ export async function POST() {
 
   isSyncInProgress = true;
   try {
-    const user = await getOrCreateActiveUser();
-    const config = user.parserConfig;
-
-    if (!user.accessToken) {
+    const user = await getSessionUser();
+    if (!user || !user.accessToken) {
       return NextResponse.json(
-        {
-          error:
-            'Gmail is not connected. Click "Connect Gmail" in the header to authorize read-only access.',
-        },
+        { error: 'Sign in with Google to modify data' },
         { status: 401 }
       );
     }
+    const config = user.parserConfig;
 
     const resumeKeywords = config
       ? (JSON.parse(config.resumeKeywords) as string[])

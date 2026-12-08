@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Inbox, RefreshCw, Settings } from 'lucide-react';
+import { Inbox, LogOut, RefreshCw, Settings } from 'lucide-react';
 import { formatRelativeTime } from '@/lib/utils';
 
 interface NavbarProps {
@@ -12,6 +12,7 @@ interface NavbarProps {
   lastSyncedAt: string | null;
   isSyncing: boolean;
   onSyncInbox: () => void;
+  onLogout: () => void;
 }
 
 export function Navbar({
@@ -20,6 +21,7 @@ export function Navbar({
   lastSyncedAt,
   isSyncing,
   onSyncInbox,
+  onLogout,
 }: NavbarProps) {
   const pathname = usePathname();
   const isSettings = pathname === '/settings';
@@ -27,7 +29,7 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-30 h-14 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand Mark + Divider + Compact Account Badge */}
+        {/* Left: Brand Mark + Divider + Account / Demo Badge */}
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
@@ -53,13 +55,15 @@ export function Navbar({
               }`}
             />
             <span className="truncate">
-              {gmailConnected ? connectedEmail : 'Not Connected'}
+              {gmailConnected
+                ? connectedEmail
+                : 'Demo Workspace · Sample Data'}
             </span>
           </div>
         </div>
 
-        {/* Right: Sync Status + Sync Inbox CTA + Settings */}
-        <div className="flex shrink-0 items-center gap-3">
+        {/* Right: Sync Status + Sync / Connect Gmail + Settings + Sign Out */}
+        <div className="flex shrink-0 items-center gap-2.5">
           {gmailConnected && lastSyncedAt && (
             <span className="hidden text-xs tabular-nums text-zinc-500 md:inline">
               Synced {formatRelativeTime(lastSyncedAt)}
@@ -100,6 +104,18 @@ export function Navbar({
               {isSettings ? 'Dashboard' : 'Settings'}
             </span>
           </Link>
+
+          {gmailConnected && (
+            <button
+              type="button"
+              onClick={onLogout}
+              title="Sign Out"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-[#111111]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Sign Out</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -1,9 +1,21 @@
 import { connection, NextRequest, NextResponse } from 'next/server';
-import { getOrCreateActiveUser, prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { ParserSettings } from '@/types/application';
 
+const DEFAULT_PUBLIC_SETTINGS: ParserSettings = {
+  gmailConnected: false,
+  connectedEmail: '',
+  lookbackDays: 60,
+  autoScanSentFolder: true,
+  resumeKeywords: ['resume', 'cv', 'portfolio', 'application for', 'interested in'],
+  ignoredDomains: ['newsletter.linkedin.com', 'noreply@glassdoor.com', 'marketing@unstop.com'],
+  followUpThresholdDays: 10,
+  lastSyncedAt: null,
+};
+
 function formatSettingsResponse(
-  user: Awaited<ReturnType<typeof getOrCreateActiveUser>>
+  user: NonNullable<Awaited<ReturnType<typeof getSessionUser>>>
 ): ParserSettings {
   const cfg = user.parserConfig;
   return {
@@ -11,8 +23,12 @@ function formatSettingsResponse(
     connectedEmail: user.accessToken ? user.email : '',
     lookbackDays: cfg?.lookbackDays ?? 60,
     autoScanSentFolder: cfg?.autoScanSentFolder ?? true,
-    resumeKeywords: cfg ? (JSON.parse(cfg.resumeKeywords) as string[]) : [],
-    ignoredDomains: cfg ? (JSON.parse(cfg.ignoredDomains) as string[]) : [],
+    resumeKeywords: cfg
+      ? (JSON.parse(cfg.resumeKeywords) as string[])
+      : DEFAULT_PUBLIC_SETTINGS.resumeKeywords,
+    ignoredDomains: cfg
+      ? (JSON.parse(cfg.ignoredDomains) as string[])
+      : DEFAULT_PUBLIC_SETTINGS.ignoredDomains,
     followUpThresholdDays: cfg?.followUpThresholdDays ?? 10,
     lastSyncedAt: user.lastSyncedAt ? user.lastSyncedAt.toISOString() : null,
   };
@@ -21,7 +37,10 @@ function formatSettingsResponse(
 export async function GET() {
   await connection();
   try {
-    const user = await getOrCreateActiveUser();
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(DEFAULT_PUBLIC_SETTINGS);
+    }
     return NextResponse.json(formatSettingsResponse(user));
   } catch (error) {
     console.error('GET /api/settings error:', error);
@@ -34,7 +53,14 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const user = await getOrCreateActiveUser();
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Sign in with Google to modify data' },
+        { status: 401 }
+      );
+    }
+
     const patch = (await request.json()) as Partial<ParserSettings>;
 
     await prisma.parserConfig.upsert({
@@ -60,8 +86,10 @@ export async function PATCH(request: NextRequest) {
       },
     });
 
-    const refreshed = await getOrCreateActiveUser();
-    return NextResponse.json(formatSettingsResponse(refreshed));
+    const refreshed = await getSessionUser();
+    return NextResponse.json(
+      refreshed ? formatSettingsResponse(refreshed) : DEFAULT_PUBLIC_SETTINGS
+    );
   } catch (error) {
     console.error('PATCH /api/settings error:', error);
     return NextResponse.json(
@@ -73,9 +101,16 @@ export async function PATCH(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Sign in with Google to modify data' },
+        { status: 401 }
+      );
+    }
+
     const body = (await request.json()) as { action?: string };
     if (body.action === 'resetBackfill') {
-      const user = await getOrCreateActiveUser();
       await prisma.user.update({
         where: { id: user.id },
         data: {

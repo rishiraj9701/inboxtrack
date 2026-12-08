@@ -14,10 +14,26 @@ async function handleJson<T>(res: Response): Promise<T> {
   return data as T;
 }
 
+export interface ApplicationsSessionResponse {
+  isDemo: boolean;
+  user: { email: string; lastSyncedAt: string | null } | null;
+  applications: JobApplication[];
+}
+
 export const applicationClient = {
-  async list(): Promise<JobApplication[]> {
+  async listSession(): Promise<ApplicationsSessionResponse> {
     const res = await fetch('/api/applications', { cache: 'no-store' });
-    return handleJson<JobApplication[]>(res);
+    return handleJson<ApplicationsSessionResponse>(res);
+  },
+
+  async list(): Promise<JobApplication[]> {
+    const data = await this.listSession();
+    return data.applications;
+  },
+
+  async logout(): Promise<void> {
+    const res = await fetch('/api/auth/logout', { method: 'POST' });
+    await handleJson<{ ok: boolean }>(res);
   },
 
   async create(input: CreateApplicationInput): Promise<JobApplication> {

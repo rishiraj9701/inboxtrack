@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SyncToastBanner } from '@/components/SyncToastBanner';
 import { applicationClient } from '@/services/application-client';
@@ -14,22 +15,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     connectedEmail: '',
     lastSyncedAt: null,
   });
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [demoBannerDismissed, setDemoBannerDismissed] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncProgressMessage, setSyncProgressMessage] = useState<string | null>(null);
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
 
   useEffect(() => {
-    applicationClient.getSettings().then(setSettings);
+    applicationClient.getSettings().then((s) => {
+      setSettings(s);
+      setSettingsLoaded(true);
+    });
 
     const handleSettingsUpdated = () => {
-      applicationClient.getSettings().then(setSettings);
+      applicationClient.getSettings().then((s) => {
+        setSettings(s);
+        setSettingsLoaded(true);
+      });
     };
     window.addEventListener('inboxtrack:updated', handleSettingsUpdated);
     return () =>
       window.removeEventListener('inboxtrack:updated', handleSettingsUpdated);
   }, []);
 
-  const [syncError, setSyncError] = useState<string | null>(null);
-  const [syncProgressMessage, setSyncProgressMessage] = useState<string | null>(null);
+  const handleLogout = async () => {
+    await applicationClient.logout();
+    window.location.href = '/';
+  };
 
   const handleSyncInbox = async () => {
     setIsSyncing(true);
@@ -93,8 +106,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         lastSyncedAt={settings.lastSyncedAt}
         isSyncing={isSyncing}
         onSyncInbox={handleSyncInbox}
+        onLogout={handleLogout}
       />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {settingsLoaded && !settings.gmailConnected && !demoBannerDismissed && (
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-700 shadow-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-2 w-2 rounded-full bg-zinc-400" />
+              <span>
+                <span className="font-medium text-[#111111]">
+                  Previewing sample job pipeline
+                </span>{' '}
+                · Connect your Gmail to sync your real applications.
+              </span>
+              <a
+                href="/api/auth/google"
+                className="font-medium text-[#111111] underline underline-offset-2 hover:text-zinc-600"
+              >
+                Connect Gmail →
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDemoBannerDismissed(true)}
+              aria-label="Dismiss demo notice"
+              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-[#111111]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
         {syncError && (
           <div className="mb-5 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
             <span>{syncError}</span>

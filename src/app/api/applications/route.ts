@@ -1,10 +1,20 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getOrCreateActiveUser, prisma } from '@/lib/prisma';
+import { connection, NextRequest, NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { CreateApplicationInput } from '@/types/application';
 
 export async function GET() {
+  await connection();
   try {
-    const user = await getOrCreateActiveUser();
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json({
+        isDemo: true,
+        user: null,
+        applications: [],
+      });
+    }
+
     const applications = await prisma.application.findMany({
       where: { userId: user.id },
       include: {
@@ -15,7 +25,14 @@ export async function GET() {
       orderBy: [{ lastUpdatedAt: 'desc' }, { appliedAt: 'desc' }],
     });
 
-    return NextResponse.json(applications);
+    return NextResponse.json({
+      isDemo: false,
+      user: {
+        email: user.email,
+        lastSyncedAt: user.lastSyncedAt ? user.lastSyncedAt.toISOString() : null,
+      },
+      applications,
+    });
   } catch (error) {
     console.error('GET /api/applications error:', error);
     return NextResponse.json(
@@ -27,7 +44,14 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getOrCreateActiveUser();
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Sign in with Google to modify data' },
+        { status: 401 }
+      );
+    }
+
     const body = (await request.json()) as CreateApplicationInput;
 
     if (!body.company?.trim() || !body.role?.trim()) {

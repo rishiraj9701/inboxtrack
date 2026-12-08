@@ -11,6 +11,7 @@ import {
 } from '@/types/application';
 import { applicationClient } from '@/services/application-client';
 import { DEFAULT_PARSER_SETTINGS } from '@/lib/mock-data';
+import { DEMO_PROFILE_EMAIL, getDemoApplications } from '@/lib/demoData';
 import { needsFollowUp } from '@/lib/utils';
 import { StatsBar } from '@/components/StatsBar';
 import { FilterBar } from '@/components/FilterBar';
@@ -22,6 +23,7 @@ import { AddApplicationModal } from '@/components/AddApplicationModal';
 export default function DashboardPage() {
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [settings, setSettings] = useState<ParserSettings>(DEFAULT_PARSER_SETTINGS);
+  const [isDemo, setIsDemo] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -77,12 +79,19 @@ export default function DashboardPage() {
 
     const fetchDashboardData = async () => {
       try {
-        const [apps, prefs] = await Promise.all([
-          applicationClient.list(),
+        const [session, prefs] = await Promise.all([
+          applicationClient.listSession(),
           applicationClient.getSettings(),
         ]);
         if (!active) return undefined;
-        setApplications(Array.isArray(apps) ? apps : []);
+        setIsDemo(session.isDemo);
+        setApplications(
+          session.isDemo
+            ? getDemoApplications()
+            : Array.isArray(session.applications)
+              ? session.applications
+              : []
+        );
         setSettings(prefs);
         return prefs;
       } catch (err) {
@@ -187,6 +196,15 @@ export default function DashboardPage() {
   };
 
   const handleUpdateStatus = async (id: string, status: ApplicationStatus) => {
+    if (isDemo) {
+      const nowIso = new Date().toISOString();
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === id ? { ...app, status, lastUpdatedAt: nowIso } : app
+        )
+      );
+      return;
+    }
     const updated = await applicationClient.updateStatus(id, status);
     if (updated) {
       setApplications((prev) =>
@@ -196,6 +214,15 @@ export default function DashboardPage() {
   };
 
   const handleUpdateNotes = async (id: string, notes: string) => {
+    if (isDemo) {
+      const nowIso = new Date().toISOString();
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === id ? { ...app, notes, lastUpdatedAt: nowIso } : app
+        )
+      );
+      return;
+    }
     const updated = await applicationClient.updateNotes(id, notes);
     if (updated) {
       setApplications((prev) =>
@@ -205,6 +232,13 @@ export default function DashboardPage() {
   };
 
   const handleDelete = async (id: string) => {
+    if (isDemo) {
+      setApplications((prev) => prev.filter((app) => app.id !== id));
+      if (selectedId === id) {
+        setSelectedId(null);
+      }
+      return;
+    }
     await applicationClient.remove(id);
     setApplications((prev) => prev.filter((app) => app.id !== id));
     if (selectedId === id) {
@@ -213,6 +247,27 @@ export default function DashboardPage() {
   };
 
   const handleCreate = async (input: CreateApplicationInput) => {
+    if (isDemo) {
+      const nowIso = new Date().toISOString();
+      const demoCreated: JobApplication = {
+        id: `demo-${Date.now()}`,
+        company: input.company.trim(),
+        role: input.role.trim(),
+        platform: input.platform,
+        status: input.status,
+        appliedAt: input.appliedAt || nowIso,
+        lastUpdatedAt: nowIso,
+        location: input.location?.trim() || undefined,
+        compensation: input.compensation?.trim() || undefined,
+        contactEmail: input.contactEmail?.trim() || undefined,
+        contactName: input.contactName?.trim() || undefined,
+        notes: input.notes?.trim() || '',
+        isManual: true,
+        timeline: [],
+      };
+      setApplications((prev) => [demoCreated, ...prev]);
+      return;
+    }
     const created = await applicationClient.create(input);
     setApplications((prev) => [created, ...prev]);
   };
@@ -274,7 +329,7 @@ export default function DashboardPage() {
       ) : viewMode === 'table' ? (
         <ApplicationsTable
           applications={filteredApplications}
-          connectedEmail={settings.connectedEmail}
+          connectedEmail={isDemo ? DEMO_PROFILE_EMAIL : settings.connectedEmail}
           followUpThresholdDays={settings.followUpThresholdDays}
           sortField={filters.sortField}
           sortDirection={filters.sortDirection}
@@ -295,7 +350,7 @@ export default function DashboardPage() {
       <ApplicationDrawer
         key={selectedApplication?.id ?? 'closed'}
         application={selectedApplication}
-        connectedEmail={settings.connectedEmail}
+        connectedEmail={isDemo ? DEMO_PROFILE_EMAIL : settings.connectedEmail}
         onClose={() => setSelectedId(null)}
         onUpdateStatus={handleUpdateStatus}
         onUpdateNotes={handleUpdateNotes}

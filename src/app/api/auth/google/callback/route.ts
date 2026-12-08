@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { google } from 'googleapis';
 import { createOAuth2Client } from '@/lib/gmail';
 import { prisma } from '@/lib/prisma';
+import { setSessionCookie } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get('code');
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    await prisma.user.upsert({
+    const user = await prisma.user.upsert({
       where: { email },
       update: {
         accessToken: tokens.access_token ?? undefined,
@@ -60,7 +61,9 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    return NextResponse.redirect(new URL('/?connected=1', request.url));
+    const response = NextResponse.redirect(new URL('/?connected=1', request.url));
+    setSessionCookie(response, user.id);
+    return response;
   } catch (error) {
     console.error('Google OAuth callback error:', error);
     const reason =

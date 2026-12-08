@@ -220,16 +220,21 @@ export default function SettingsPage() {
         {/* Save Button */}
         <div className="flex items-center justify-between border-t border-gray-200 pt-4">
           <div className="text-xs text-emerald-700">
-            {savedBanner && (
+            {!settings.gmailConnected ? (
+              <span className="text-zinc-500">
+                Demo Mode: Sign in with Google to save parser rules.
+              </span>
+            ) : savedBanner ? (
               <span className="inline-flex items-center gap-1 font-medium">
                 <Check className="h-3.5 w-3.5" />
-                Settings saved to localStorage
+                Settings saved to database
               </span>
-            )}
+            ) : null}
           </div>
           <button
             type="submit"
-            className="h-8 rounded-md bg-[#0A0A0A] px-4 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
+            disabled={!settings.gmailConnected}
+            className="h-8 rounded-md bg-[#0A0A0A] px-4 text-xs font-medium text-white transition-colors hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Save Configuration
           </button>
