@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   title: 'InboxTrack — Job Application Inbox Tracker',
   description:
     'Personal-first job application tracker unifying Gmail inbox & sent folder outreach across LinkedIn, Internshala, Foundit, Wellfound, Unstop, and direct cold emails.',
+  icons: {
+    icon: [
+      { url: '/favicon.svg?v=2', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=2' },
+    ],
+    apple: '/apple-icon.png?v=2',
+  },
 };
 
 export default function RootLayout({
