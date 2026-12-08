@@ -179,22 +179,25 @@ export async function fetchCandidateEmails(params: {
       ? params.resumeKeywords.map((k) => `"${k}"`).join(' OR ')
       : 'resume OR cv OR portfolio';
   const sentTerms = `(in:sent (has:attachment OR ${sentKeywords}))`;
-  const baseQuery = params.autoScanSentFolder
-    ? `(${inboundTerms} OR ${sentTerms})`
-    : inboundTerms;
+  const backfillQuery = params.autoScanSentFolder
+    ? `((in:inbox ${inboundTerms}) OR ${sentTerms}) -in:trash -in:spam`
+    : `(in:inbox ${inboundTerms}) -in:trash -in:spam`;
 
-  let query = baseQuery;
+  let query = backfillQuery;
   let pageToken: string | undefined = params.backfillPageToken ?? undefined;
 
   if (params.initialBackfillDone) {
-    // Phase 2: Incremental sync with 1-day safety overlap buffer
-    const baseDate = params.lastSyncedAt
-      ? new Date(params.lastSyncedAt.getTime() - 24 * 60 * 60 * 1000)
-      : new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
-    const yyyy = baseDate.getUTCFullYear();
-    const mm = String(baseDate.getUTCMonth() + 1).padStart(2, '0');
-    const dd = String(baseDate.getUTCDate()).padStart(2, '0');
-    query = `${baseQuery} after:${yyyy}/${mm}/${dd}`;
+    // Phase 2: Incremental sync across both Inbox & Sent with a 48-hour Unix epoch overlap window
+    const fortyEightHoursMs = 48 * 60 * 60 * 1000;
+    const afterEpoch = params.lastSyncedAt
+      ? Math.floor((params.lastSyncedAt.getTime() - fortyEightHoursMs) / 1000)
+      : Math.floor((Date.now() - 3 * 24 * 60 * 60 * 1000) / 1000);
+
+    const incrementalScope = params.autoScanSentFolder
+      ? `((in:inbox ${inboundTerms}) OR in:sent) -in:trash -in:spam`
+      : `(in:inbox ${inboundTerms}) -in:trash -in:spam`;
+
+    query = `${incrementalScope} after:${afterEpoch}`;
     pageToken = undefined;
   }
 
@@ -255,16 +258,28 @@ export async function fetchCandidateEmails(params: {
       const dateHeader = getHeader('Date');
 
       const senderLower = sender.toLowerCase();
-      if (ignored.some((domain) => senderLower.includes(domain))) {
-        continue;
-      }
-
+      const recipientLower = recipient.toLowerCase();
       const labelIds = msg.data.labelIds ?? [];
       const direction: 'INBOUND' | 'OUTBOUND' =
         labelIds.includes('SENT') ||
         senderLower.includes(params.userEmail.toLowerCase())
           ? 'OUTBOUND'
           : 'INBOUND';
+
+      if (
+        direction === 'INBOUND' &&
+        ignored.some((domain) => senderLower.includes(domain))
+      ) {
+        continue;
+      }
+
+      // Skip self-sent emails; pass all external SENT emails to the classifier
+      if (
+        direction === 'OUTBOUND' &&
+        recipientLower.includes(params.userEmail.toLowerCase())
+      ) {
+        continue;
+      }
 
       const bodyText = msg.data.payload
         ? extractPlainText(msg.data.payload).slice(0, 3000)
