@@ -11,9 +11,9 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 
 export const STATUS_BADGE_CLASSES: Record<ApplicationStatus, string> = {
   APPLIED: 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  ASSESSMENT: 'bg-amber-50 text-amber-800 border-amber-200',
-  INTERVIEW: 'bg-blue-50 text-blue-700 border-blue-200',
-  OFFER: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  ASSESSMENT: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  INTERVIEW: 'bg-amber-50 text-amber-800 border-amber-200',
+  OFFER: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
   GHOSTED: 'bg-neutral-100 text-neutral-500 border-neutral-200',
 };

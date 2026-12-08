@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Inbox, RefreshCw, Settings, CheckCircle2 } from 'lucide-react';
+import { Inbox, RefreshCw, Settings } from 'lucide-react';
 import { formatRelativeTime } from '@/lib/utils';
 
 interface NavbarProps {
@@ -25,53 +25,47 @@ export function Navbar({
   const isSettings = pathname === '/settings';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand Mark */}
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-30 border-b border-[#E4E4E7] bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Left: Brand Mark + Live Connection Pill */}
+        <div className="flex min-w-0 items-center gap-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-[#0A0A0A] transition-opacity hover:opacity-80"
+            className="flex shrink-0 items-center gap-2.5 text-[#111111] transition-opacity hover:opacity-80"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0A0A0A] text-white">
-              <Inbox className="h-4 w-4" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] text-white">
+              <Inbox className="h-3.5 w-3.5" />
             </span>
-            <span className="text-sm font-semibold tracking-[-0.02em]">
+            <span className="text-sm font-semibold tracking-tight">
               InboxTrack
             </span>
           </Link>
 
-          {/* Gmail Connection Badge */}
-          <div className="hidden items-center gap-2 rounded-full border border-gray-200 bg-[#FAFAFA] px-2.5 py-1 text-xs text-gray-600 sm:flex">
+          <div className="hidden min-w-0 items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1 text-xs text-[#52525B] sm:flex">
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                gmailConnected ? 'bg-emerald-500' : 'bg-gray-400'
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                gmailConnected ? 'bg-emerald-500' : 'bg-zinc-400'
               }`}
             />
-            <span className="font-medium text-gray-800">
-              {gmailConnected ? 'Gmail Connected' : 'Disconnected'}
+            <span className="truncate font-medium text-[#111111]">
+              {gmailConnected
+                ? `Connected · ${connectedEmail}`
+                : 'Not Connected'}
             </span>
-            {gmailConnected && (
-              <span className="hidden text-gray-400 md:inline">
-                · {connectedEmail}
+            {gmailConnected && lastSyncedAt && (
+              <span className="hidden shrink-0 border-l border-[#E4E4E7] pl-2 font-mono text-[11px] tabular-nums text-[#52525B] lg:inline">
+                Synced {formatRelativeTime(lastSyncedAt)}
               </span>
             )}
           </div>
         </div>
 
-        {/* Right: Sync Status, Sync CTA, Settings */}
-        <div className="flex items-center gap-2.5">
-          {lastSyncedAt && (
-            <span className="hidden items-center gap-1.5 font-mono text-xs tabular-nums text-gray-500 lg:flex">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              Synced {formatRelativeTime(lastSyncedAt)}
-            </span>
-          )}
-
+        {/* Right: Primary Sync CTA + Settings */}
+        <div className="flex shrink-0 items-center gap-2">
           {!gmailConnected ? (
             <a
               href="/api/auth/google"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#0A0A0A] px-3 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#111111] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
             >
               <span>Connect Gmail</span>
             </a>
@@ -80,7 +74,7 @@ export function Navbar({
               type="button"
               onClick={onSyncInbox}
               disabled={isSyncing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#0A0A0A] px-3 text-xs font-medium text-white transition-colors hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#111111] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`}
@@ -91,10 +85,10 @@ export function Navbar({
 
           <Link
             href={isSettings ? '/' : '/settings'}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
               isSettings
-                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-[#F4F4F5]'
+                ? 'border-[#111111] bg-[#111111] text-white'
+                : 'border-[#E4E4E7] bg-white text-[#111111] hover:bg-[#F4F4F5]'
             }`}
           >
             <Settings className="h-3.5 w-3.5" />

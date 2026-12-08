@@ -121,6 +121,14 @@ export default function DashboardPage() {
     [applications, selectedId]
   );
 
+  const platformCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const app of applications) {
+      counts[app.platform] = (counts[app.platform] ?? 0) + 1;
+    }
+    return counts;
+  }, [applications]);
+
   const filteredApplications = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
 
@@ -209,10 +217,10 @@ export default function DashboardPage() {
     <div className="space-y-5">
       {/* Page Header */}
       <div>
-        <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#0A0A0A]">
+        <h1 className="text-xl font-semibold tracking-tight text-[#111111]">
           Applications
         </h1>
-        <p className="mt-0.5 text-xs text-[#6B7280]">
+        <p className="mt-0.5 text-xs text-[#52525B]">
           Unified pipeline from your Gmail inbox, sent cold emails, and job portals.
         </p>
       </div>
@@ -230,6 +238,8 @@ export default function DashboardPage() {
       {/* Filter & View Controls */}
       <FilterBar
         filters={filters}
+        platformCounts={platformCounts}
+        totalCount={applications.length}
         viewMode={viewMode}
         onChangeFilters={(patch) =>
           setFilters((prev) => ({ ...prev, ...patch }))

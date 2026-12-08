@@ -36,6 +36,7 @@ export function StatsBar({
     label: string;
     value: string | number;
     subtext: string;
+    accentDot?: 'emerald' | 'amber';
     filterValue?: ApplicationFilters['status'];
     isActive?: boolean;
   }> = [
@@ -50,6 +51,7 @@ export function StatsBar({
       label: 'Active Pipeline',
       value: activePipeline,
       subtext: 'Assessment, Interview & Offer',
+      accentDot: activePipeline > 0 ? 'emerald' : undefined,
       filterValue: 'ACTIVE',
       isActive: activeStatusFilter === 'ACTIVE',
     },
@@ -62,6 +64,7 @@ export function StatsBar({
       label: 'Needs Follow-Up',
       value: followUpCount,
       subtext: `No reply in >${followUpThresholdDays}d`,
+      accentDot: followUpCount > 0 ? 'amber' : undefined,
       filterValue: 'NEEDS_FOLLOW_UP',
       isActive: activeStatusFilter === 'NEEDS_FOLLOW_UP',
     },
@@ -82,24 +85,29 @@ export function StatsBar({
             onClick={() =>
               card.filterValue && onSelectStatusFilter(card.filterValue)
             }
-            className={`group rounded-lg border bg-white p-4 text-left transition-colors ${
+            className={`group rounded-lg border bg-white px-4 py-3.5 text-left transition-colors ${
               card.isActive
-                ? 'border-[#0A0A0A] ring-1 ring-[#0A0A0A]/10'
-                : 'border-gray-200 hover:border-gray-300'
+                ? 'border-[#111111] ring-1 ring-[#111111]/10'
+                : 'border-[#E4E4E7] hover:border-zinc-300 hover:bg-[#FAFAFA]/60'
             } ${!clickable ? 'cursor-default' : 'cursor-pointer'}`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B7280]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#52525B]">
                 {card.label}
               </span>
-              {card.label === 'Needs Follow-Up' && followUpCount > 0 && (
+              {card.accentDot === 'emerald' && (
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              )}
+              {card.accentDot === 'amber' && (
                 <span className="h-2 w-2 rounded-full bg-amber-500" />
               )}
             </div>
-            <div className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#0A0A0A]">
+            <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight tabular-nums text-[#111111]">
               {card.value}
             </div>
-            <div className="mt-1 text-[11px] text-[#6B7280]">{card.subtext}</div>
+            <div className="mt-1 truncate text-[11px] text-[#52525B]">
+              {card.subtext}
+            </div>
           </button>
         );
       })}

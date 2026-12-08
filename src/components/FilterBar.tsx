@@ -18,6 +18,8 @@ import { PLATFORM_LABELS, STATUS_LABELS } from '@/lib/utils';
 
 interface FilterBarProps {
   filters: ApplicationFilters;
+  platformCounts: Record<string, number>;
+  totalCount: number;
   viewMode: 'table' | 'kanban';
   onChangeFilters: (patch: Partial<ApplicationFilters>) => void;
   onChangeViewMode: (mode: 'table' | 'kanban') => void;
@@ -38,6 +40,8 @@ const PLATFORM_PILLS: Array<{ value: ApplicationPlatform | 'ALL'; label: string 
 
 export function FilterBar({
   filters,
+  platformCounts,
+  totalCount,
   viewMode,
   onChangeFilters,
   onChangeViewMode,
@@ -45,25 +49,25 @@ export function FilterBar({
 }: FilterBarProps) {
   return (
     <div className="space-y-3">
-      {/* Top row: Search + Status + Sort + View Toggle + Manual Entry */}
+      {/* Unified Filter Toolbar (36px / h-9 controls, rounded-lg) */}
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           {/* Search */}
           <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={filters.search}
               onChange={(e) => onChangeFilters({ search: e.target.value })}
               placeholder="Search company, role, or notes…"
-              className="h-8 w-full rounded-md border border-gray-200 bg-white pr-7 pl-8 text-xs text-[#0A0A0A] placeholder:text-gray-400 focus:border-[#0A0A0A] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-[#E4E4E7] bg-white pr-8 pl-9 text-xs text-[#111111] placeholder:text-zinc-400 focus:border-[#111111] focus:outline-none"
             />
             {filters.search && (
               <button
                 type="button"
                 onClick={() => onChangeFilters({ search: '' })}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-zinc-400 hover:text-[#111111]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -79,7 +83,7 @@ export function FilterBar({
                 status: e.target.value as ApplicationFilters['status'],
               })
             }
-            className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs text-gray-700 focus:border-[#0A0A0A] focus:outline-none"
+            className="h-9 rounded-lg border border-[#E4E4E7] bg-white px-3 text-xs font-medium text-[#111111] focus:border-[#111111] focus:outline-none"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active Pipeline</option>
@@ -102,7 +106,7 @@ export function FilterBar({
               ];
               onChangeFilters({ sortField, sortDirection });
             }}
-            className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs text-gray-700 focus:border-[#0A0A0A] focus:outline-none"
+            className="h-9 rounded-lg border border-[#E4E4E7] bg-white px-3 text-xs font-medium text-[#111111] focus:border-[#111111] focus:outline-none"
           >
             <option value="lastUpdatedAt:desc">Recently Updated</option>
             <option value="appliedAt:desc">Newest Applied</option>
@@ -111,16 +115,16 @@ export function FilterBar({
           </select>
         </div>
 
-        {/* Right: View toggle + Add Manual */}
+        {/* Right: Segmented View Toggle + Manual Entry */}
         <div className="flex items-center justify-between gap-2 sm:justify-end">
-          <div className="inline-flex rounded-md border border-gray-200 bg-white p-0.5">
+          <div className="inline-flex h-9 items-center rounded-lg border border-[#E4E4E7] bg-white p-0.5">
             <button
               type="button"
               onClick={() => onChangeViewMode('table')}
-              className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors ${
+              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-gray-600 hover:bg-[#F4F4F5]'
+                  ? 'bg-[#111111] text-white'
+                  : 'text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#111111]'
               }`}
             >
               <TableIcon className="h-3.5 w-3.5" />
@@ -129,10 +133,10 @@ export function FilterBar({
             <button
               type="button"
               onClick={() => onChangeViewMode('kanban')}
-              className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors ${
+              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${
                 viewMode === 'kanban'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-gray-600 hover:bg-[#F4F4F5]'
+                  ? 'bg-[#111111] text-white'
+                  : 'text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#111111]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -143,7 +147,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#0A0A0A] px-3 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#111111] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Manual Entry</span>
@@ -151,24 +155,38 @@ export function FilterBar({
         </div>
       </div>
 
-      {/* Bottom row: Platform filter pills */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      {/* Platform Filter Pills with Live Counts + Smooth Horizontal Scroll */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {PLATFORM_PILLS.map((pill) => {
           const active = filters.platform === pill.value;
           const isCold = pill.value === 'COLD_EMAIL';
+          const count =
+            pill.value === 'ALL' ? totalCount : (platformCounts[pill.value] ?? 0);
+
           return (
             <button
               key={pill.value}
               type="button"
               onClick={() => onChangeFilters({ platform: pill.value })}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
                 active
-                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-[#F4F4F5]'
+                  ? 'border-[#111111] bg-[#111111] text-white'
+                  : 'border-[#E4E4E7] bg-white text-[#52525B] hover:border-zinc-300 hover:bg-[#F4F4F5] hover:text-[#111111]'
               }`}
             >
               {isCold && <Send className="h-2.5 w-2.5" />}
-              <span>{pill.label || PLATFORM_LABELS[pill.value as ApplicationPlatform]}</span>
+              <span>
+                {pill.label || PLATFORM_LABELS[pill.value as ApplicationPlatform]}
+              </span>
+              <span
+                className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] tabular-nums ${
+                  active
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[#F4F4F5] text-[#52525B]'
+                }`}
+              >
+                {count}
+              </span>
             </button>
           );
         })}
