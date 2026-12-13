@@ -275,24 +275,24 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Editorial Header Banner */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-200/90 bg-white px-5 py-4 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4 shadow-sm sm:flex-row sm:items-center">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span>Pipeline Overview · Live</span>
           </div>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#111111]">
+          <h1 className="mt-2 text-xl font-semibold tracking-tight text-zinc-100">
             Applications
           </h1>
-          <p className="mt-0.5 text-xs text-[#52525B]">
+          <p className="mt-0.5 text-xs text-zinc-400">
             Unified pipeline from your Gmail inbox, sent cold emails, and job portals.
           </p>
         </div>
         <div className="hidden text-right sm:block">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
             Showing
           </div>
-          <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#111111]">
+          <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-zinc-100">
             {filteredApplications.length} of {applications.length} roles
           </div>
         </div>
@@ -323,7 +323,7 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       {isLoading ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-12 text-center text-xs text-[#6B7280]">
+        <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-12 text-center text-xs text-zinc-400">
           Loading applications…
         </div>
       ) : viewMode === 'table' ? (

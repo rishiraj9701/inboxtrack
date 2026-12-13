@@ -20,21 +20,21 @@ export function SyncToastBanner({
   if (!isSyncing && !syncResult) return null;
 
   return (
-    <div className="mb-5 flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-xs shadow-xs">
+    <div className="mb-5 flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs shadow-xs">
       <div className="flex items-center gap-2.5">
         {isSyncing ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin text-[#0A0A0A]" />
-            <span className="font-medium text-[#0A0A0A]">
+            <Loader2 className="h-4 w-4 animate-spin text-zinc-100" />
+            <span className="font-medium text-zinc-100">
               {syncProgressMessage ||
                 'Scanning Gmail Inbox & Sent folder for job threads and resume attachments…'}
             </span>
           </>
         ) : syncResult ? (
           <>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            <span className="text-gray-700">
-              <span className="font-medium text-[#0A0A0A]">Sync complete:</span>{' '}
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <span className="text-zinc-300">
+              <span className="font-medium text-zinc-100">Sync complete:</span>{' '}
               Scanned{' '}
               <span className="font-mono font-medium tabular-nums">
                 {syncResult.scannedMessages}
@@ -54,7 +54,7 @@ export function SyncToastBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss sync notification"
-          className="rounded p-1 text-gray-400 transition-colors hover:bg-[#F4F4F5] hover:text-gray-700"
+          className="rounded p-1 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
         >
           <X className="h-3.5 w-3.5" />
         </button>

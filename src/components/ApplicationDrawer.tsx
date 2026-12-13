@@ -72,7 +72,7 @@ export function ApplicationDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/25 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]">
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -80,7 +80,7 @@ export function ApplicationDrawer({
       />
       <aside
         aria-label="Application details"
-        className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-gray-200 bg-white shadow-xl"
+        className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-zinc-800 bg-zinc-900 shadow-2xl"
       >
         {/* Dark-Accented Header */}
         <div className="flex items-start justify-between border-b border-zinc-800 bg-[#111111] px-6 py-4 text-white">
@@ -112,9 +112,9 @@ export function ApplicationDrawer({
         {/* Body */}
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           {/* Status + Open in Gmail */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-[#FAFAFA] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-medium text-[#6B7280]">Status</span>
+              <span className="text-xs font-medium text-zinc-400">Status</span>
               <select
                 aria-label="Override application status"
                 value={application.status}
@@ -130,7 +130,7 @@ export function ApplicationDrawer({
                   <option
                     key={key}
                     value={key}
-                    className="bg-white text-[#0A0A0A]"
+                    className="bg-zinc-900 text-zinc-100"
                   >
                     {label}
                   </option>
@@ -143,7 +143,7 @@ export function ApplicationDrawer({
                 href={gmailUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
               >
                 <span>Open Thread in Gmail</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -152,11 +152,11 @@ export function ApplicationDrawer({
           </div>
 
           {application.gmailSubject && (
-            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 text-xs">
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[#52525B]">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-xs">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Email Subject
               </div>
-              <div className="mt-1 font-medium text-[#111111]">
+              <div className="mt-1 font-medium text-zinc-100">
                 {application.gmailSubject}
               </div>
             </div>
@@ -164,36 +164,36 @@ export function ApplicationDrawer({
 
           {/* Metadata Grid */}
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg border border-[#E4E4E7] p-3">
-              <div className="text-[11px] text-[#52525B]">Applied On</div>
-              <div className="mt-1 font-mono font-medium tabular-nums text-[#111111]">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+              <div className="text-[11px] text-zinc-400">Applied On</div>
+              <div className="mt-1 font-mono font-medium tabular-nums text-zinc-100">
                 {formatShortDate(application.appliedAt)}
               </div>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] p-3">
-              <div className="text-[11px] text-[#52525B]">Last Updated</div>
-              <div className="mt-1 font-mono font-medium tabular-nums text-[#111111]">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+              <div className="text-[11px] text-zinc-400">Last Updated</div>
+              <div className="mt-1 font-mono font-medium tabular-nums text-zinc-100">
                 {formatDateTime(application.lastUpdatedAt)}
               </div>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] p-3">
-              <div className="text-[11px] text-[#52525B]">Location</div>
-              <div className="mt-1 font-medium text-[#111111]">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+              <div className="text-[11px] text-zinc-400">Location</div>
+              <div className="mt-1 font-medium text-zinc-100">
                 {application.location || 'Not specified'}
               </div>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] p-3">
-              <div className="text-[11px] text-[#52525B]">Contact</div>
-              <div className="mt-1 truncate font-medium text-[#111111]">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+              <div className="text-[11px] text-zinc-400">Contact</div>
+              <div className="mt-1 truncate font-medium text-zinc-100">
                 {application.contactName || application.contactEmail || '—'}
               </div>
             </div>
           </div>
 
           {application.gmailThreadId && (
-            <div className="flex items-center justify-between rounded-md border border-gray-200 bg-[#FAFAFA] px-3 py-2 text-[11px]">
-              <span className="text-[#6B7280]">Gmail Thread ID</span>
-              <span className="font-mono tabular-nums text-gray-700">
+            <div className="flex items-center justify-between rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-[11px]">
+              <span className="text-zinc-400">Gmail Thread ID</span>
+              <span className="font-mono tabular-nums text-zinc-300">
                 {application.gmailThreadId}
               </span>
             </div>
@@ -204,7 +204,7 @@ export function ApplicationDrawer({
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="app-notes"
-                className="text-xs font-medium text-[#0A0A0A]"
+                className="text-xs font-medium text-zinc-100"
               >
                 Notes
               </label>
@@ -212,11 +212,11 @@ export function ApplicationDrawer({
                 type="button"
                 onClick={handleSaveNotes}
                 disabled={isSavingNotes}
-                className="inline-flex items-center gap-1 rounded border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#F4F4F5] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-100 transition-colors hover:bg-zinc-800 disabled:opacity-50"
               >
                 {notesSaved ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-600" />
+                    <Check className="h-3 w-3 text-emerald-400" />
                     <span>Saved</span>
                   </>
                 ) : (
@@ -230,21 +230,21 @@ export function ApplicationDrawer({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add interview prep, recruiter feedback, or referral details…"
-              className="w-full rounded-md border border-gray-200 bg-white p-2.5 text-xs text-[#0A0A0A] placeholder:text-gray-400 focus:border-[#0A0A0A] focus:outline-none"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 p-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
             />
           </div>
 
           {/* Follow-up Draft Generator */}
-          <div className="rounded-lg border border-gray-200 bg-[#FAFAFA] p-3.5">
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#0A0A0A]">
-                <Sparkles className="h-3.5 w-3.5 text-gray-600" />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-100">
+                <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
                 <span>Follow-Up Email Draft</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowFollowUp((prev) => !prev)}
-                className="text-xs font-medium text-[#0A0A0A] underline underline-offset-2 hover:text-gray-600"
+                className="text-xs font-medium text-zinc-200 underline underline-offset-2 hover:text-zinc-400"
               >
                 {showFollowUp ? 'Hide Draft' : 'Generate Draft'}
               </button>
@@ -256,13 +256,13 @@ export function ApplicationDrawer({
                   rows={7}
                   value={draftText}
                   onChange={(e) => setDraftText(e.target.value)}
-                  className="w-full rounded-md border border-gray-200 bg-white p-2.5 text-xs leading-relaxed text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                  className="w-full rounded-md border border-zinc-800 bg-zinc-950 p-2.5 text-xs leading-relaxed text-zinc-100 focus:border-zinc-500 focus:outline-none"
                 />
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={handleCopyDraft}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#262626]"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
                   >
                     {copiedDraft ? (
                       <>
@@ -283,11 +283,11 @@ export function ApplicationDrawer({
 
           {/* Email Timeline */}
           <div>
-            <h3 className="mb-3 text-xs font-medium text-[#0A0A0A]">
+            <h3 className="mb-3 text-xs font-medium text-zinc-100">
               Email Timeline ({application.timeline.length})
             </h3>
             {application.timeline.length === 0 ? (
-              <div className="rounded-md border border-dashed border-gray-200 p-4 text-center text-xs text-[#6B7280]">
+              <div className="rounded-md border border-dashed border-zinc-800 p-4 text-center text-xs text-zinc-400">
                 No synced Gmail messages for this entry.
               </div>
             ) : (
@@ -295,34 +295,34 @@ export function ApplicationDrawer({
                 {application.timeline.map((evt) => (
                   <div
                     key={evt.id}
-                    className="rounded-md border border-gray-200 bg-white p-3"
+                    className="rounded-md border border-zinc-800 bg-zinc-950/60 p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0A0A0A]">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-100">
                         {evt.direction === 'OUTBOUND' ? (
-                          <Send className="h-3 w-3 text-gray-500" />
+                          <Send className="h-3 w-3 text-zinc-400" />
                         ) : (
-                          <Mail className="h-3 w-3 text-gray-500" />
+                          <Mail className="h-3 w-3 text-zinc-400" />
                         )}
                         {evt.direction === 'OUTBOUND' ? 'Sent' : 'Received'}
                       </span>
-                      <span className="font-mono text-[11px] tabular-nums text-[#6B7280]">
+                      <span className="font-mono text-[11px] tabular-nums text-zinc-400">
                         {formatDateTime(evt.receivedAt)}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs font-medium text-[#0A0A0A]">
+                    <div className="mt-1 text-xs font-medium text-zinc-100">
                       {evt.subject}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#6B7280]">
+                    <div className="mt-0.5 text-[11px] text-zinc-400">
                       {evt.direction === 'OUTBOUND'
                         ? `To: ${evt.recipient}`
                         : `From: ${evt.sender}`}
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-gray-700">
+                    <p className="mt-2 text-xs leading-relaxed text-zinc-300">
                       {evt.snippet}
                     </p>
                     {evt.hasAttachment && evt.attachmentName && (
-                      <div className="mt-2 inline-flex items-center gap-1 rounded border border-gray-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[10px] text-gray-700">
+                      <div className="mt-2 inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
                         <Paperclip className="h-2.5 w-2.5" />
                         <span>{evt.attachmentName}</span>
                       </div>
@@ -335,11 +335,11 @@ export function ApplicationDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-200 px-6 py-3">
+        <div className="flex items-center justify-between border-t border-zinc-800 px-6 py-3">
           <button
             type="button"
             onClick={() => onDelete(application.id)}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50"
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/15"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Delete Entry</span>
@@ -347,7 +347,7 @@ export function ApplicationDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-[#F4F4F5]"
+            className="rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
           >
             Close
           </button>

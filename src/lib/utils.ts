@@ -10,12 +10,12 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 };
 
 export const STATUS_BADGE_CLASSES: Record<ApplicationStatus, string> = {
-  APPLIED: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  ASSESSMENT: 'bg-sky-50 text-sky-800 border-sky-200',
-  INTERVIEW: 'bg-amber-50 text-amber-900 border-amber-200',
-  OFFER: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-  REJECTED: 'bg-rose-50 text-rose-800 border-rose-200',
-  GHOSTED: 'bg-neutral-100 text-neutral-600 border-neutral-200',
+  APPLIED: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+  ASSESSMENT: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  INTERVIEW: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  OFFER: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  REJECTED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  GHOSTED: 'bg-zinc-800 text-zinc-400 border-zinc-700',
 };
 
 export const STATUS_DOT_CLASSES: Record<ApplicationStatus, string> = {

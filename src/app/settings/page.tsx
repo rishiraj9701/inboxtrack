@@ -66,15 +66,15 @@ export default function SettingsPage() {
         <div>
           <Link
             href="/"
-            className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-[#6B7280] hover:text-[#0A0A0A]"
+            className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-zinc-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Dashboard</span>
           </Link>
-          <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#0A0A0A]">
+          <h1 className="text-lg font-semibold tracking-[-0.02em] text-zinc-100">
             Parser Rules &amp; Sync Configuration
           </h1>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-zinc-400">
             Configure how InboxTrack scans your Gmail inbox and sent folder.
           </p>
         </div>
@@ -82,12 +82,12 @@ export default function SettingsPage() {
 
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-lg border border-gray-200 bg-white p-6"
+        className="space-y-5 rounded-lg border border-zinc-800 bg-zinc-900 p-6"
       >
         {/* Lookback Window */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+            <label className="mb-1 block text-xs font-medium text-zinc-200">
               Lookback Window (Days)
             </label>
             <input
@@ -101,15 +101,15 @@ export default function SettingsPage() {
                   lookbackDays: Number(e.target.value) || 30,
                 }))
               }
-              className="h-9 w-full rounded-md border border-gray-200 px-3 font-mono text-xs tabular-nums text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+              className="h-9 w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs tabular-nums text-zinc-100 focus:border-zinc-500 focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-[#6B7280]">
+            <p className="mt-1 text-[11px] text-zinc-400">
               How far back to scan Gmail on initial sync.
             </p>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+            <label className="mb-1 block text-xs font-medium text-zinc-200">
               Follow-Up Reminder Threshold (Days)
             </label>
             <input
@@ -123,21 +123,21 @@ export default function SettingsPage() {
                   followUpThresholdDays: Number(e.target.value) || 10,
                 }))
               }
-              className="h-9 w-full rounded-md border border-gray-200 px-3 font-mono text-xs tabular-nums text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+              className="h-9 w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs tabular-nums text-zinc-100 focus:border-zinc-500 focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-[#6B7280]">
+            <p className="mt-1 text-[11px] text-zinc-400">
               Flag applications with no reply after this many days.
             </p>
           </div>
         </div>
 
         {/* Auto-scan Sent folder */}
-        <div className="flex items-center justify-between rounded-md border border-gray-200 bg-[#FAFAFA] px-4 py-3">
+        <div className="flex items-center justify-between rounded-md border border-zinc-800 bg-zinc-950/60 px-4 py-3">
           <div>
-            <div className="text-xs font-medium text-[#0A0A0A]">
+            <div className="text-xs font-medium text-zinc-100">
               Scan Sent Folder for Cold Emails
             </div>
-            <div className="mt-0.5 text-[11px] text-[#6B7280]">
+            <div className="mt-0.5 text-[11px] text-zinc-400">
               Detect outbound cold outreach with resume PDFs or keywords attached.
             </div>
           </div>
@@ -151,17 +151,17 @@ export default function SettingsPage() {
                 autoScanSentFolder: e.target.checked,
               }))
             }
-            className="h-4 w-4 accent-[#0A0A0A]"
+            className="h-4 w-4 accent-zinc-100"
           />
         </div>
 
         {/* Auto-Sync Toggle */}
-        <div className="flex items-center justify-between rounded-md border border-gray-200 bg-[#FAFAFA] px-4 py-3">
+        <div className="flex items-center justify-between rounded-md border border-zinc-800 bg-zinc-950/60 px-4 py-3">
           <div>
-            <div className="text-xs font-medium text-[#0A0A0A]">
+            <div className="text-xs font-medium text-zinc-100">
               Auto-Sync (Every 30 min)
             </div>
-            <div className="mt-0.5 text-[11px] text-[#6B7280]">
+            <div className="mt-0.5 text-[11px] text-zinc-400">
               Silently sync Gmail on dashboard load, tab focus, and every 30 minutes.
             </div>
           </div>
@@ -179,7 +179,7 @@ export default function SettingsPage() {
                 );
               }
             }}
-            className="h-4 w-4 accent-[#0A0A0A]"
+            className="h-4 w-4 accent-zinc-100"
           />
         </div>
 
@@ -193,9 +193,9 @@ export default function SettingsPage() {
             value={keywordsText}
             onChange={(e) => setKeywordsText(e.target.value)}
             placeholder="resume, cv, portfolio, application for"
-            className="h-9 w-full rounded-md border border-gray-200 px-3 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+            className="h-9 w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
           />
-          <p className="mt-1 text-[11px] text-[#6B7280]">
+          <p className="mt-1 text-[11px] text-zinc-400">
             Comma-separated keywords used to identify outbound job applications.
           </p>
         </div>
@@ -210,18 +210,18 @@ export default function SettingsPage() {
             value={domainsText}
             onChange={(e) => setDomainsText(e.target.value)}
             placeholder="newsletter.linkedin.com, noreply@glassdoor.com"
-            className="h-9 w-full rounded-md border border-gray-200 px-3 font-mono text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+            className="h-9 w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
           />
-          <p className="mt-1 text-[11px] text-[#6B7280]">
+          <p className="mt-1 text-[11px] text-zinc-400">
             Comma-separated domains excluded from job application parsing.
           </p>
         </div>
 
         {/* Save Button */}
-        <div className="flex items-center justify-between border-t border-gray-200 pt-4">
-          <div className="text-xs text-emerald-700">
+        <div className="flex items-center justify-between border-t border-zinc-800 pt-4">
+          <div className="text-xs text-emerald-400">
             {!settings.gmailConnected ? (
-              <span className="text-zinc-500">
+              <span className="text-zinc-400">
                 Demo Mode: Sign in with Google to save parser rules.
               </span>
             ) : savedBanner ? (
@@ -234,7 +234,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={!settings.gmailConnected}
-            className="h-8 rounded-md bg-[#0A0A0A] px-4 text-xs font-medium text-white transition-colors hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-8 rounded-md bg-zinc-100 px-4 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Save Configuration
           </button>
@@ -242,16 +242,16 @@ export default function SettingsPage() {
       </form>
 
       {/* Reset & Re-scan Full History */}
-      <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-5">
+      <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 p-5">
         <div>
-          <h2 className="text-xs font-semibold text-[#0A0A0A]">
+          <h2 className="text-xs font-semibold text-zinc-100">
             Reset &amp; Re-scan Full History
           </h2>
-          <p className="mt-0.5 text-[11px] text-[#6B7280]">
+          <p className="mt-0.5 text-[11px] text-zinc-400">
             Trigger a full historical Gmail pass on your next Sync Inbox click while keeping all existing applications safe.
           </p>
           {resetBanner && (
-            <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+            <p className="mt-1.5 text-[11px] font-medium text-emerald-400">
               Backfill reset. Click Sync Inbox to re-scan your full Gmail history.
             </p>
           )}
@@ -259,7 +259,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={handleResetDemo}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 text-xs font-medium text-[#0A0A0A] transition-colors hover:border-gray-300 hover:bg-[#F4F4F5]"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset &amp; Re-scan</span>

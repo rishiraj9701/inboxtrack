@@ -70,11 +70,11 @@ export function ApplicationsTable({
 
   if (applications.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#E4E4E7] bg-white px-6 py-16 text-center">
-        <p className="text-sm font-medium text-[#111111]">
+      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-800 bg-zinc-900 px-6 py-16 text-center">
+        <p className="text-sm font-medium text-zinc-100">
           No applications match your filters
         </p>
-        <p className="mt-1 text-xs text-[#52525B]">
+        <p className="mt-1 text-xs text-zinc-400">
           Try clearing your search query, switching platform pills, or adding a manual entry.
         </p>
       </div>
@@ -88,7 +88,7 @@ export function ApplicationsTable({
         type="button"
         onClick={() => onSort(field)}
         className={`inline-flex items-center gap-1 text-left text-[11px] font-medium uppercase tracking-wider transition-colors ${
-          isActive ? 'text-[#111111]' : 'text-[#52525B] hover:text-[#111111]'
+          isActive ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'
         }`}
       >
         <span>{label}</span>
@@ -96,9 +96,9 @@ export function ApplicationsTable({
           className={`h-3 w-3 ${
             isActive
               ? sortDirection === 'asc'
-                ? 'rotate-180 text-[#111111]'
-                : 'text-[#111111]'
-              : 'text-zinc-400'
+                ? 'rotate-180 text-zinc-100'
+                : 'text-zinc-100'
+              : 'text-zinc-500'
           }`}
         />
       </button>
@@ -106,15 +106,15 @@ export function ApplicationsTable({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-100/80">
+            <tr className="border-b border-zinc-800 bg-zinc-950/60">
               <th className="px-4 py-3">
                 {renderSortHeader('Company & Role', 'company')}
               </th>
-              <th className="px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-[#52525B]">
+              <th className="px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Source
               </th>
               <th className="px-4 py-3">
@@ -126,12 +126,12 @@ export function ApplicationsTable({
               <th className="px-4 py-3">
                 {renderSortHeader('Updated', 'lastUpdatedAt')}
               </th>
-              <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-[#52525B]">
+              <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Thread
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-200/80">
+          <tbody className="divide-y divide-zinc-800/80">
             {paginatedApps.map((app) => {
               const showFollowUp = needsFollowUp(app, followUpThresholdDays);
               const gmailUrl = getGmailThreadUrl(
@@ -146,7 +146,7 @@ export function ApplicationsTable({
                 <tr
                   key={app.id}
                   onClick={() => onSelectApplication(app)}
-                  className="group cursor-pointer border-l-2 border-l-transparent transition-colors hover:border-l-[#111111] hover:bg-zinc-50/90"
+                  className="group cursor-pointer border-l-2 border-l-transparent transition-colors hover:border-l-zinc-100 hover:bg-zinc-800/50"
                 >
                   {/* Company & Role with Richer 32px Monochrome Monogram */}
                   <td className="px-4 py-3.5">
@@ -155,28 +155,28 @@ export function ApplicationsTable({
                         aria-hidden="true"
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-semibold tracking-tight transition-colors ${
                           isActiveStage
-                            ? 'bg-zinc-900 text-white shadow-xs'
-                            : 'border border-zinc-300 bg-zinc-100 text-zinc-900'
+                            ? 'bg-zinc-100 text-zinc-950 shadow-xs'
+                            : 'border border-zinc-700 bg-zinc-800 text-zinc-200'
                         }`}
                       >
                         {getMonogram(app.company)}
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-semibold text-[#111111]">
+                          <span className="truncate text-sm font-semibold text-zinc-100">
                             {app.company}
                           </span>
                           {showFollowUp && (
                             <span
                               title={`No update in >${followUpThresholdDays} days`}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300"
                             >
                               <Clock className="h-2.5 w-2.5" />
                               Follow up
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 truncate text-xs text-[#52525B]">
+                        <div className="mt-0.5 truncate text-xs text-zinc-400">
                           {app.role}
                           {app.location ? ` · ${app.location}` : ''}
                         </div>
@@ -186,9 +186,9 @@ export function ApplicationsTable({
 
                   {/* Source as Subtle Bordered Tag */}
                   <td className="px-4 py-3.5">
-                    <span className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] px-2 py-0.5 text-[11px] font-medium text-[#52525B]">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
                       {app.platform === 'COLD_EMAIL' && (
-                        <Send className="h-2.5 w-2.5 text-[#111111]" />
+                        <Send className="h-2.5 w-2.5 text-zinc-200" />
                       )}
                       {PLATFORM_LABELS[app.platform]}
                     </span>
@@ -221,7 +221,7 @@ export function ApplicationsTable({
                           <option
                             key={key}
                             value={key}
-                            className="bg-white text-[#111111]"
+                            className="bg-zinc-900 text-zinc-100"
                           >
                             {label}
                           </option>
@@ -231,12 +231,12 @@ export function ApplicationsTable({
                   </td>
 
                   {/* Applied Date */}
-                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#52525B]">
+                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-zinc-400">
                     {formatShortDate(app.appliedAt)}
                   </td>
 
                   {/* Last Updated */}
-                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[#52525B]">
+                  <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-zinc-400">
                     {formatRelativeTime(app.lastUpdatedAt)}
                   </td>
 
@@ -250,13 +250,13 @@ export function ApplicationsTable({
                         href={gmailUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:bg-zinc-900 hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200 transition-colors hover:border-zinc-100 hover:bg-zinc-100 hover:text-zinc-950"
                       >
                         <span>Gmail</span>
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     ) : (
-                      <span className="font-mono text-[11px] text-zinc-400">
+                      <span className="font-mono text-[11px] text-zinc-500">
                         Manual
                       </span>
                     )}
@@ -270,7 +270,7 @@ export function ApplicationsTable({
 
       {/* Pagination Footer */}
       {applications.length > PAGE_SIZE && (
-        <div className="flex items-center justify-between border-t border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 text-xs text-[#52525B]">
+        <div className="flex items-center justify-between border-t border-zinc-800 bg-zinc-950/60 px-4 py-2.5 text-xs text-zinc-400">
           <span className="font-mono text-[11px] tabular-nums">
             Showing {startIndex + 1}–
             {Math.min(startIndex + PAGE_SIZE, applications.length)} of{' '}
@@ -283,12 +283,12 @@ export function ApplicationsTable({
               onClick={() =>
                 setPagination({ key: resetKey, page: Math.max(1, safePage - 1) })
               }
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-2.5 text-xs font-medium text-[#111111] transition-colors hover:bg-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Prev</span>
             </button>
-            <span className="px-2 font-mono text-[11px] tabular-nums text-[#52525B]">
+            <span className="px-2 font-mono text-[11px] tabular-nums text-zinc-400">
               {safePage} / {totalPages}
             </span>
             <button
@@ -300,7 +300,7 @@ export function ApplicationsTable({
                   page: Math.min(totalPages, safePage + 1),
                 })
               }
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-2.5 text-xs font-medium text-[#111111] transition-colors hover:bg-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Next</span>
               <ChevronRight className="h-3.5 w-3.5" />

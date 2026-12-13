@@ -71,17 +71,17 @@ export function AddApplicationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-app-title"
-        className="w-full max-w-lg rounded-lg border border-gray-200 bg-white shadow-xl"
+        className="w-full max-w-lg rounded-lg border border-zinc-800 bg-zinc-900 shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3.5">
           <h2
             id="add-app-title"
-            className="text-sm font-semibold tracking-[-0.02em] text-[#0A0A0A]"
+            className="text-sm font-semibold tracking-[-0.02em] text-zinc-100"
           >
             Log Manual Application
           </h2>
@@ -89,7 +89,7 @@ export function AddApplicationModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded p-1 text-gray-400 hover:bg-[#F4F4F5] hover:text-[#0A0A0A]"
+            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -97,14 +97,14 @@ export function AddApplicationModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {error && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Company *
               </label>
               <input
@@ -112,12 +112,12 @@ export function AddApplicationModal({
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="e.g. Stripe"
-                className="h-8 w-full rounded-md border border-gray-200 px-2.5 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Role *
               </label>
               <input
@@ -125,14 +125,14 @@ export function AddApplicationModal({
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="e.g. Frontend Engineer"
-                className="h-8 w-full rounded-md border border-gray-200 px-2.5 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Platform
               </label>
               <select
@@ -140,7 +140,7 @@ export function AddApplicationModal({
                 onChange={(e) =>
                   setPlatform(e.target.value as ApplicationPlatform)
                 }
-                className="h-8 w-full rounded-md border border-gray-200 bg-white px-2 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2 text-xs text-zinc-100 focus:border-zinc-500 focus:outline-none"
               >
                 {Object.entries(PLATFORM_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>
@@ -151,7 +151,7 @@ export function AddApplicationModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Status
               </label>
               <select
@@ -159,7 +159,7 @@ export function AddApplicationModal({
                 onChange={(e) =>
                   setStatus(e.target.value as ApplicationStatus)
                 }
-                className="h-8 w-full rounded-md border border-gray-200 bg-white px-2 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2 text-xs text-zinc-100 focus:border-zinc-500 focus:outline-none"
               >
                 {Object.entries(STATUS_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>
@@ -170,21 +170,21 @@ export function AddApplicationModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Applied Date
               </label>
               <input
                 type="date"
                 value={appliedAt}
                 onChange={(e) => setAppliedAt(e.target.value)}
-                className="h-8 w-full rounded-md border border-gray-200 px-2 font-mono text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2 font-mono text-xs text-zinc-100 focus:border-zinc-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Location
               </label>
               <input
@@ -192,12 +192,12 @@ export function AddApplicationModal({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. Remote"
-                className="h-8 w-full rounded-md border border-gray-200 px-2.5 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#0A0A0A]">
+              <label className="mb-1 block text-xs font-medium text-zinc-200">
                 Compensation
               </label>
               <input
@@ -205,7 +205,7 @@ export function AddApplicationModal({
                 value={compensation}
                 onChange={(e) => setCompensation(e.target.value)}
                 placeholder="e.g. $160k – $190k"
-                className="h-8 w-full rounded-md border border-gray-200 px-2.5 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-950 px-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
               />
             </div>
           </div>
@@ -232,22 +232,22 @@ export function AddApplicationModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Referral source, link, or key details…"
-              className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950 p-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-gray-200 pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="h-8 rounded-md border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-[#F4F4F5]"
+              className="h-8 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-8 rounded-md bg-[#0A0A0A] px-3.5 text-xs font-medium text-white hover:bg-[#262626] disabled:opacity-60"
+              className="h-8 rounded-md bg-zinc-100 px-3.5 text-xs font-medium text-zinc-950 hover:bg-zinc-200 disabled:opacity-60"
             >
               {isSubmitting ? 'Saving…' : 'Add Application'}
             </button>

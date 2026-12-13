@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F4F4F5;
-  --foreground: #111111;
+  --background: #09090B;
+  --foreground: #F4F4F5;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -13,6 +14,6 @@
 }
 
 body {
-  background-color: #F4F4F5;
-  color: #111111;
+  background-color: #09090B;
+  color: #F4F4F5;
 }

@@ -99,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F5] text-[#111111]">
+    <div className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
       <Navbar
         gmailConnected={settings.gmailConnected}
         connectedEmail={settings.connectedEmail}
@@ -110,18 +110,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {settingsLoaded && !settings.gmailConnected && !demoBannerDismissed && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-700 shadow-xs">
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs text-zinc-300 shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex h-2 w-2 rounded-full bg-zinc-400" />
+              <span className="inline-flex h-2 w-2 rounded-full bg-zinc-500" />
               <span>
-                <span className="font-medium text-[#111111]">
+                <span className="font-medium text-zinc-100">
                   Previewing sample job pipeline
                 </span>{' '}
                 · Connect your Gmail to sync your real applications.
               </span>
               <a
                 href="/api/auth/google"
-                className="font-medium text-[#111111] underline underline-offset-2 hover:text-zinc-600"
+                className="font-medium text-zinc-100 underline underline-offset-2 hover:text-zinc-300"
               >
                 Connect Gmail →
               </a>
@@ -130,14 +130,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setDemoBannerDismissed(true)}
               aria-label="Dismiss demo notice"
-              className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-[#111111]"
+              className="rounded p-1 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
         {syncError && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
+          <div className="mb-5 flex items-center justify-between rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
             <span>{syncError}</span>
             <button
               type="button"

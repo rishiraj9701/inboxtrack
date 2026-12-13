@@ -40,7 +40,7 @@ export function KanbanBoard({
         return (
           <div
             key={status}
-            className="flex min-h-[420px] flex-col rounded-lg border border-gray-200 bg-[#FAFAFA] p-2.5"
+            className="flex min-h-[420px] flex-col rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5"
           >
             {/* Column Header */}
             <div className="mb-2.5 flex items-center justify-between px-1">
@@ -49,7 +49,7 @@ export function KanbanBoard({
               >
                 {STATUS_LABELS[status]}
               </span>
-              <span className="font-mono text-xs tabular-nums text-[#6B7280]">
+              <span className="font-mono text-xs tabular-nums text-zinc-400">
                 {items.length}
               </span>
             </div>
@@ -57,7 +57,7 @@ export function KanbanBoard({
             {/* Cards */}
             <div className="flex flex-1 flex-col gap-2">
               {items.length === 0 ? (
-                <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-gray-200 p-4 text-center text-[11px] text-gray-400">
+                <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-zinc-800 p-4 text-center text-[11px] text-zinc-500">
                   No applications
                 </div>
               ) : (
@@ -74,21 +74,21 @@ export function KanbanBoard({
                     <div
                       key={app.id}
                       onClick={() => onSelectApplication(app)}
-                      className="group cursor-pointer rounded-md border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300"
+                      className="group cursor-pointer rounded-md border border-zinc-800 bg-zinc-900 p-3 transition-colors hover:border-zinc-700"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="text-xs font-semibold text-[#0A0A0A]">
+                          <h3 className="text-xs font-semibold text-zinc-100">
                             {app.company}
                           </h3>
-                          <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                          <p className="mt-0.5 text-[11px] text-zinc-400">
                             {app.role}
                           </p>
                         </div>
                         {showFollowUp && (
                           <span
                             title="Needs follow-up"
-                            className="inline-flex shrink-0 items-center rounded-full border border-amber-200 bg-amber-50 p-1 text-amber-700"
+                            className="inline-flex shrink-0 items-center rounded-full border border-amber-500/30 bg-amber-500/15 p-1 text-amber-300"
                           >
                             <Clock className="h-3 w-3" />
                           </span>
@@ -96,20 +96,20 @@ export function KanbanBoard({
                       </div>
 
                       <div className="mt-2.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                        <span className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
                           {app.platform === 'COLD_EMAIL' && (
                             <Send className="h-2.5 w-2.5" />
                           )}
                           {PLATFORM_LABELS[app.platform]}
                         </span>
-                        <span className="font-mono text-[10px] tabular-nums text-gray-400">
+                        <span className="font-mono text-[10px] tabular-nums text-zinc-500">
                           {formatRelativeTime(app.lastUpdatedAt)}
                         </span>
                       </div>
 
                       {/* Quick Stage Move */}
                       <div
-                        className="mt-2.5 flex items-center justify-between border-t border-gray-100 pt-2"
+                        className="mt-2.5 flex items-center justify-between border-t border-zinc-800 pt-2"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
@@ -123,7 +123,7 @@ export function KanbanBoard({
                               ? `Move to ${STATUS_LABELS[prevStatus]}`
                               : undefined
                           }
-                          className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] text-gray-500 transition-colors hover:bg-[#F4F4F5] hover:text-[#0A0A0A] disabled:invisible"
+                          className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:invisible"
                         >
                           <ChevronLeft className="h-3 w-3" />
                           <span>Prev</span>
@@ -139,7 +139,7 @@ export function KanbanBoard({
                               ? `Move to ${STATUS_LABELS[nextStatus]}`
                               : undefined
                           }
-                          className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] text-gray-500 transition-colors hover:bg-[#F4F4F5] hover:text-[#0A0A0A] disabled:invisible"
+                          className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:invisible"
                         >
                           <span>Next</span>
                           <ChevronRight className="h-3 w-3" />
