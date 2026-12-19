@@ -25,6 +25,15 @@ export async function GET(request: NextRequest) {
     const { tokens } = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(tokens);
 
+    if (
+      tokens.scope &&
+      !tokens.scope.includes('https://www.googleapis.com/auth/gmail.readonly')
+    ) {
+      return NextResponse.redirect(
+        new URL('/?auth_error=insufficient_scope', request.url)
+      );
+    }
+
     const oauth2 = google.oauth2({ version: 'v2', auth: oauth2Client });
     const { data: userInfo } = await oauth2.userinfo.get();
     const email = userInfo.email;
@@ -46,9 +55,11 @@ export async function GET(request: NextRequest) {
     const user = await prisma.user.upsert({
       where: { email },
       update: {
-        accessToken: tokens.access_token ?? undefined,
-        refreshToken: tokens.refresh_token ?? undefined,
-        tokenExpiry: tokens.expiry_date ? new Date(tokens.expiry_date) : undefined,
+        ...(tokens.access_token ? { accessToken: tokens.access_token } : {}),
+        ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
+        ...(tokens.expiry_date
+          ? { tokenExpiry: new Date(tokens.expiry_date) }
+          : {}),
       },
       create: {
         email,

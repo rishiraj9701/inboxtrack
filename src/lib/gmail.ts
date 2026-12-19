@@ -29,6 +29,7 @@ export function getGoogleAuthUrl(origin?: string): string {
   return oauth2Client.generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent',
+    include_granted_scopes: true,
     scope: GMAIL_SCOPES,
   });
 }
@@ -163,7 +164,7 @@ export async function fetchCandidateEmails(params: {
         where: { id: params.userId },
         data: {
           accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token ?? params.refreshToken,
+          ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
           tokenExpiry: tokens.expiry_date
             ? new Date(tokens.expiry_date)
             : undefined,
