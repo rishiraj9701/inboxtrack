@@ -173,7 +173,7 @@ export async function POST() {
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        lastSyncedAt: hasMore ? user.lastSyncedAt : syncedAt,
+        lastSyncedAt: syncedAt,
         initialBackfillDone: !user.initialBackfillDone
           ? !nextPageToken
           : true,
