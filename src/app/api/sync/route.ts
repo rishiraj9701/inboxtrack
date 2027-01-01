@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { getSessionUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { fetchCandidateEmails, SYNC_FLOOR_MS } from '@/lib/gmail';
 import { parseEmailWithGemini } from '@/lib/gemini-parser';
 
-let isSyncInProgress = false;
+const activeUserSyncs = new Set<string>();
 
 const STATUS_RANK: Record<string, number> = {
   GHOSTED: 0,
@@ -22,15 +23,20 @@ function shouldAdvanceStatus(current: string, incoming: string): boolean {
   return incomingRank > currentRank;
 }
 
-export async function POST() {
-  if (isSyncInProgress) {
-    return NextResponse.json({
-      skipped: true,
-      message: 'Sync already in progress',
-    });
+function isPrismaUniqueConstraintError(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    return error.code === 'P2002';
   }
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'P2002'
+  );
+}
 
-  isSyncInProgress = true;
+export async function POST() {
+  let activeUserId: string | null = null;
   try {
     const user = await getSessionUser();
     if (!user || !user.accessToken) {
@@ -39,6 +45,16 @@ export async function POST() {
         { status: 401 }
       );
     }
+
+    if (activeUserSyncs.has(user.id)) {
+      return NextResponse.json({
+        skipped: true,
+        message: 'Sync already in progress',
+      });
+    }
+    activeUserSyncs.add(user.id);
+    activeUserId = user.id;
+
     const config = user.parserConfig;
 
     const resumeKeywords = config
@@ -63,14 +79,35 @@ export async function POST() {
       maxCandidates: user.initialBackfillDone ? 50 : 25,
     });
 
+    // Deduplicate incoming Gmail messages by gmailMessageId before parsing or database writes
+    const uniqueCandidatesMap = new Map<string, (typeof candidates)[number]>();
+    for (const candidate of candidates) {
+      if (
+        candidate.gmailMessageId &&
+        !uniqueCandidatesMap.has(candidate.gmailMessageId)
+      ) {
+        uniqueCandidatesMap.set(candidate.gmailMessageId, candidate);
+      }
+    }
+    const dedupedCandidates = Array.from(uniqueCandidatesMap.values());
+
+    // Pre-fetch existing gmailMessageIds in one query to skip already-ingested events
+    const candidateMessageIds = dedupedCandidates.map((c) => c.gmailMessageId);
+    const existingEvents =
+      candidateMessageIds.length > 0
+        ? await prisma.emailEvent.findMany({
+            where: { gmailMessageId: { in: candidateMessageIds } },
+            select: { gmailMessageId: true },
+          })
+        : [];
+    const seenEventIds = new Set(existingEvents.map((e) => e.gmailMessageId));
+
     let newApplications = 0;
     let updatedStatuses = 0;
 
-    for (const candidate of candidates) {
-      const existingEvent = await prisma.emailEvent.findUnique({
-        where: { gmailMessageId: candidate.gmailMessageId },
-      });
-      if (existingEvent) continue;
+    for (const candidate of dedupedCandidates) {
+      if (seenEventIds.has(candidate.gmailMessageId)) continue;
+      seenEventIds.add(candidate.gmailMessageId);
 
       let parsed;
       try {
@@ -84,86 +121,124 @@ export async function POST() {
       }
       if (!parsed || !parsed.isJobRelated) continue;
 
-      let existingApp = await prisma.application.findUnique({
-        where: { gmailThreadId: candidate.gmailThreadId },
-      });
+      const eventPayload = {
+        gmailMessageId: candidate.gmailMessageId,
+        direction: candidate.direction,
+        subject: candidate.subject,
+        sender: candidate.sender,
+        recipient: candidate.recipient,
+        snippet: candidate.snippet,
+        receivedAt: new Date(candidate.receivedAt),
+        hasAttachment: candidate.hasAttachment,
+        attachmentName: candidate.attachmentName ?? null,
+      };
 
-      if (!existingApp && parsed.company && parsed.role) {
-        existingApp = await prisma.application.findFirst({
-          where: {
-            userId: user.id,
-            company: { equals: parsed.company.trim(), mode: 'insensitive' },
-            role: { equals: parsed.role.trim(), mode: 'insensitive' },
-          },
+      try {
+        let existingApp = await prisma.application.findUnique({
+          where: { gmailThreadId: candidate.gmailThreadId },
         });
-      }
+        if (existingApp && existingApp.userId !== user.id) {
+          existingApp = null;
+        }
 
-      if (existingApp) {
-        if (shouldAdvanceStatus(existingApp.status, parsed.status)) {
-          await prisma.application.update({
-            where: { id: existingApp.id },
-            data: {
-              status: parsed.status,
-              lastUpdatedAt: new Date(candidate.receivedAt),
+        if (!existingApp && parsed.company && parsed.role) {
+          existingApp = await prisma.application.findFirst({
+            where: {
+              userId: user.id,
+              company: { equals: parsed.company.trim(), mode: 'insensitive' },
+              role: { equals: parsed.role.trim(), mode: 'insensitive' },
             },
           });
-          updatedStatuses += 1;
         }
 
-        await prisma.emailEvent.create({
-          data: {
-            applicationId: existingApp.id,
-            gmailMessageId: candidate.gmailMessageId,
-            direction: candidate.direction,
-            subject: candidate.subject,
-            sender: candidate.sender,
-            recipient: candidate.recipient,
-            snippet: candidate.snippet,
-            receivedAt: new Date(candidate.receivedAt),
-            hasAttachment: candidate.hasAttachment,
-            attachmentName: candidate.attachmentName ?? null,
-          },
-        });
-      } else {
-        // In normal incremental mode, never insert new applications older than Dec 8, 2026 00:00 IST
-        const candidateTimeMs = new Date(candidate.receivedAt).getTime();
-        if (user.initialBackfillDone && candidateTimeMs < SYNC_FLOOR_MS) {
-          continue;
-        }
+        if (existingApp) {
+          const inserted = await prisma.emailEvent.createMany({
+            data: [
+              {
+                applicationId: existingApp.id,
+                ...eventPayload,
+              },
+            ],
+            skipDuplicates: true,
+          });
 
-        await prisma.application.create({
-          data: {
-            userId: user.id,
-            company: parsed.company || 'Unknown Company',
-            role: parsed.role || 'Software Role',
-            platform: parsed.platform,
-            status: parsed.status,
-            appliedAt: new Date(candidate.receivedAt),
-            lastUpdatedAt: new Date(candidate.receivedAt),
-            location: parsed.location || null,
-            compensation: parsed.compensation || null,
-            contactName: parsed.contactName || null,
-            contactEmail: parsed.contactEmail || null,
-            gmailThreadId: candidate.gmailThreadId,
-            gmailSubject: candidate.subject,
-            notes: parsed.summary || '',
-            isManual: false,
-            timeline: {
-              create: {
-                gmailMessageId: candidate.gmailMessageId,
-                direction: candidate.direction,
-                subject: candidate.subject,
-                sender: candidate.sender,
-                recipient: candidate.recipient,
-                snippet: candidate.snippet,
-                receivedAt: new Date(candidate.receivedAt),
-                hasAttachment: candidate.hasAttachment,
-                attachmentName: candidate.attachmentName ?? null,
+          if (
+            inserted.count > 0 &&
+            shouldAdvanceStatus(existingApp.status, parsed.status)
+          ) {
+            await prisma.application.update({
+              where: { id: existingApp.id },
+              data: {
+                status: parsed.status,
+                lastUpdatedAt: new Date(candidate.receivedAt),
+              },
+            });
+            updatedStatuses += 1;
+          }
+        } else {
+          // In normal incremental mode, never insert new applications older than Dec 8, 2026 00:00 IST
+          const candidateTimeMs = new Date(candidate.receivedAt).getTime();
+          if (user.initialBackfillDone && candidateTimeMs < SYNC_FLOOR_MS) {
+            continue;
+          }
+
+          await prisma.application.create({
+            data: {
+              userId: user.id,
+              company: parsed.company || 'Unknown Company',
+              role: parsed.role || 'Software Role',
+              platform: parsed.platform,
+              status: parsed.status,
+              appliedAt: new Date(candidate.receivedAt),
+              lastUpdatedAt: new Date(candidate.receivedAt),
+              location: parsed.location || null,
+              compensation: parsed.compensation || null,
+              contactName: parsed.contactName || null,
+              contactEmail: parsed.contactEmail || null,
+              gmailThreadId: candidate.gmailThreadId,
+              gmailSubject: candidate.subject,
+              notes: parsed.summary || '',
+              isManual: false,
+              timeline: {
+                create: eventPayload,
               },
             },
-          },
-        });
-        newApplications += 1;
+          });
+          newApplications += 1;
+        }
+      } catch (writeError) {
+        if (isPrismaUniqueConstraintError(writeError)) {
+          // Recover idempotently if a concurrent sync created the application or event first
+          const racedApp = await prisma.application.findUnique({
+            where: { gmailThreadId: candidate.gmailThreadId },
+          });
+          if (racedApp && racedApp.userId === user.id) {
+            const inserted = await prisma.emailEvent.createMany({
+              data: [
+                {
+                  applicationId: racedApp.id,
+                  ...eventPayload,
+                },
+              ],
+              skipDuplicates: true,
+            });
+            if (
+              inserted.count > 0 &&
+              shouldAdvanceStatus(racedApp.status, parsed.status)
+            ) {
+              await prisma.application.update({
+                where: { id: racedApp.id },
+                data: {
+                  status: parsed.status,
+                  lastUpdatedAt: new Date(candidate.receivedAt),
+                },
+              });
+              updatedStatuses += 1;
+            }
+          }
+          continue;
+        }
+        throw writeError;
       }
     }
 
@@ -189,7 +264,7 @@ export async function POST() {
 
     return NextResponse.json({
       result: {
-        scannedMessages: candidates.length,
+        scannedMessages: dedupedCandidates.length,
         newApplications,
         updatedStatuses,
         syncedAt: syncedAt.toISOString(),
@@ -199,10 +274,20 @@ export async function POST() {
     });
   } catch (error) {
     console.error('POST /api/sync error:', error);
-    const message =
-      error instanceof Error ? error.message : 'Failed to sync Gmail inbox';
+    const isPrismaError =
+      error instanceof Prisma.PrismaClientKnownRequestError ||
+      error instanceof Prisma.PrismaClientUnknownRequestError ||
+      error instanceof Prisma.PrismaClientValidationError ||
+      error instanceof Prisma.PrismaClientInitializationError;
+    const message = isPrismaError
+      ? 'Failed to save synced emails. Please try again.'
+      : error instanceof Error
+        ? error.message
+        : 'Failed to sync Gmail inbox';
     return NextResponse.json({ error: message }, { status: 500 });
   } finally {
-    isSyncInProgress = false;
+    if (activeUserId) {
+      activeUserSyncs.delete(activeUserId);
+    }
   }
 }

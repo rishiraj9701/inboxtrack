@@ -224,9 +224,13 @@ export async function fetchCandidateEmails(params: {
     ? (res.data.nextPageToken ?? null)
     : null;
 
-  const allIds = (res.data.messages ?? [])
-    .map((m) => m.id)
-    .filter((id): id is string => Boolean(id));
+  const allIds = Array.from(
+    new Set(
+      (res.data.messages ?? [])
+        .map((m) => m.id)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
 
   // Filter out already-ingested gmailMessageIds before fetching full payloads
   const existingEvents =
@@ -240,6 +244,7 @@ export async function fetchCandidateEmails(params: {
   const unprocessedIds = allIds.filter((id) => !existingSet.has(id));
 
   const candidates: RawGmailCandidate[] = [];
+  const seenCandidateIds = new Set<string>();
   const ignored = params.ignoredDomains.map((d) => d.toLowerCase());
 
   for (let i = 0; i < unprocessedIds.length; i += BATCH_SIZE) {
@@ -307,8 +312,14 @@ export async function fetchCandidateEmails(params: {
           ? new Date(dateHeader).toISOString()
           : new Date().toISOString();
 
+      const gmailMessageId = msg.data.id || id;
+      if (seenCandidateIds.has(gmailMessageId)) {
+        continue;
+      }
+      seenCandidateIds.add(gmailMessageId);
+
       candidates.push({
-        gmailMessageId: msg.data.id || id,
+        gmailMessageId,
         gmailThreadId: msg.data.threadId || id,
         direction,
         subject,

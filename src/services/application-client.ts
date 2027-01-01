@@ -90,14 +90,18 @@ export const applicationClient = {
   },
 
   async syncInbox(): Promise<{
-    result: SyncResult;
-    applications: JobApplication[];
+    result?: SyncResult;
+    skipped?: boolean;
+    message?: string;
+    applications?: JobApplication[];
     settings: ParserSettings;
   }> {
     const res = await fetch('/api/sync', { method: 'POST' });
     const data = await handleJson<{
-      result: SyncResult;
-      applications: JobApplication[];
+      result?: SyncResult;
+      skipped?: boolean;
+      message?: string;
+      applications?: JobApplication[];
     }>(res);
     const settings = await this.getSettings();
     return { ...data, settings };

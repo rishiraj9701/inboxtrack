@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SyncToastBanner } from '@/components/SyncToastBanner';
@@ -21,6 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncProgressMessage, setSyncProgressMessage] = useState<string | null>(null);
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
+  const isSyncingRef = useRef(false);
 
   useEffect(() => {
     applicationClient.getSettings().then((s) => {
@@ -45,6 +46,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const handleSyncInbox = async () => {
+    if (isSyncingRef.current) return;
+    isSyncingRef.current = true;
     setIsSyncing(true);
     setSyncResult(null);
     setSyncError(null);
@@ -54,15 +57,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     let totalAdded = 0;
     let totalUpdated = 0;
     let lastSyncedAt = new Date().toISOString();
+    let hasCompletedPass = false;
 
     try {
       let hasMore = true;
       while (hasMore) {
-        const { result, applications, settings: nextSettings } =
+        const { result, applications, settings: nextSettings, skipped } =
           await applicationClient.syncInbox();
 
-        if (!result) break;
+        if (!result || skipped) {
+          if (nextSettings?.lastSyncedAt) {
+            setSettings((prev) => ({
+              ...prev,
+              ...nextSettings,
+            }));
+          }
+          break;
+        }
 
+        hasCompletedPass = true;
         totalScanned += result.scannedMessages ?? 0;
         totalAdded += result.newApplications ?? 0;
         totalUpdated += result.updatedStatuses ?? 0;
@@ -82,18 +95,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       }
 
-      setSyncResult({
-        scannedMessages: totalScanned,
-        newApplications: totalAdded,
-        updatedStatuses: totalUpdated,
-        syncedAt: lastSyncedAt,
-        hasMore: false,
-      });
+      if (hasCompletedPass) {
+        setSyncResult({
+          scannedMessages: totalScanned,
+          newApplications: totalAdded,
+          updatedStatuses: totalUpdated,
+          syncedAt: lastSyncedAt,
+          hasMore: false,
+        });
+      }
     } catch (err) {
       setSyncError(
         err instanceof Error ? err.message : 'Failed to sync Gmail inbox'
       );
     } finally {
+      isSyncingRef.current = false;
       setIsSyncing(false);
       setSyncProgressMessage(null);
     }
